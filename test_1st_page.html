@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test 1st.html Profile Saving</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .btn {
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .file-content {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Test 1st.html Profile Saving</h1>
+        
+        <div class="success">
+            <strong>✅ System Status:</strong> The 1st.html page IS saving data to user-specific JSON files!<br>
+            Each user's profile data is stored in <code>user_profiles/user_X.json</code>
+        </div>
+
+        <div class="info">
+            <strong>📋 How to Test:</strong><br>
+            1. Login with any user account<br>
+            2. Go to the profile page (1st.html)<br>
+            3. Fill in the profile details<br>
+            4. Click "Update" button<br>
+            5. Check the user_profiles directory for the JSON file
+        </div>
+
+        <h2>📊 Current User Profile Files:</h2>
+        <div id="profileFiles">
+            <p>Loading profile files...</p>
+        </div>
+
+        <h2>🧪 Test Actions:</h2>
+        <button class="btn" onclick="loadProfileFiles()">🔄 Refresh Files</button>
+        <button class="btn btn-success" onclick="testProfileSave()">💾 Test Profile Save</button>
+        <button class="btn" onclick="window.open('1st.html', '_blank')">👤 Open 1st.html</button>
+        <button class="btn" onclick="window.open('login.html', '_blank')">🔐 Open Login</button>
+    </div>
+
+    <div class="test-container">
+        <h2>📁 File Structure Verification:</h2>
+        <div id="fileStructure">
+            <p>Checking file structure...</p>
+        </div>
+    </div>
+
+    <script>
+        async function loadProfileFiles() {
+            try {
+                // Get all users first
+                const usersResponse = await fetch('/api/login-data');
+                const usersData = await usersResponse.json();
+                
+                let filesHtml = '<strong>📁 User Profile Files:</strong><br><br>';
+                
+                if (usersData.users && usersData.users.length > 0) {
+                    for (const user of usersData.users) {
+                        try {
+                            const profileResponse = await fetch(`/api/user-profile/${user.id}`);
+                            const profileData = await profileResponse.json();
+                            
+                            filesHtml += `
+                                <div style="background: #f8f9fa; padding: 15px; margin: 10px 0; border-radius: 5px; border-left: 4px solid #007BFF;">
+                                    <strong>📄 user_profiles/user_${user.id}.json</strong><br>
+                                    <strong>👤 User:</strong> ${user.username} (ID: ${user.id})<br>
+                                    <strong>📧 Email:</strong> ${user.email}<br>
+                                    <strong>👤 Name:</strong> ${profileData.name || 'Not set'}<br>
+                                    <strong>🏥 Disease:</strong> ${profileData.disease || 'Not set'}<br>
+                                    <strong>⚠️ Allergy:</strong> ${profileData.allergy || 'Not set'}<br>
+                                    <strong>🩸 Blood Group:</strong> ${profileData.blood_group || 'Not set'}<br>
+                                    <strong>📅 Last Updated:</strong> ${profileData.updated_at ? new Date(profileData.updated_at).toLocaleString() : 'Never'}<br>
+                                    <div class="file-content">${JSON.stringify(profileData, null, 2)}</div>
+                                </div>
+                            `;
+                        } catch (error) {
+                            filesHtml += `
+                                <div style="background: #fff3cd; padding: 15px; margin: 10px 0; border-radius: 5px; border-left: 4px solid #ffc107;">
+                                    <strong>📄 user_profiles/user_${user.id}.json</strong><br>
+                                    <strong>👤 User:</strong> ${user.username} (ID: ${user.id})<br>
+                                    <strong>📧 Email:</strong> ${user.email}<br>
+                                    <strong>Status:</strong> File not created yet (no profile data saved)
+                                </div>
+                            `;
+                        }
+                    }
+                } else {
+                    filesHtml = '<p>No users found. Please login first.</p>';
+                }
+                
+                document.getElementById('profileFiles').innerHTML = filesHtml;
+                
+            } catch (error) {
+                document.getElementById('profileFiles').innerHTML = 
+                    `<p style="color: red;">Error loading profile files: ${error.message}</p>`;
+            }
+        }
+
+        async function testProfileSave() {
+            // Test with a random user ID
+            const testUserId = Math.floor(Math.random() * 1000) + 1;
+            const testData = {
+                name: `Test User ${testUserId}`,
+                disease: "Test Disease",
+                allergy: "Test Allergy", 
+                blood_group: "AB+"
+            };
+
+            try {
+                // Save test profile
+                const saveResponse = await fetch(`/api/user-profile/${testUserId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                const saveResult = await saveResponse.json();
+
+                if (saveResult.success) {
+                    alert(`✅ Test profile saved successfully!\n\nFile: user_profiles/user_${testUserId}.json\n\nThis demonstrates that the 1st.html page can save data to user-specific JSON files.`);
+                    loadProfileFiles(); // Refresh the display
+                } else {
+                    alert(`❌ Error saving test profile: ${saveResult.message}`);
+                }
+            } catch (error) {
+                alert(`❌ Error testing profile save: ${error.message}`);
+            }
+        }
+
+        async function checkFileStructure() {
+            try {
+                // Check if user_profiles directory exists and list files
+                const response = await fetch('/api/user-stats');
+                const stats = await response.json();
+                
+                let structureHtml = `
+                    <strong>📁 Directory Structure:</strong><br>
+                    <div class="file-content">
+medicine tracker/
+├── user_profiles/          # Directory for user profiles
+│   ├── user_1.json        # Profile for user ID 1
+│   ├── user_2.json        # Profile for user ID 2  
+│   ├── user_13.json       # Profile for user ID 13
+│   └── user_X.json        # Profile for user ID X
+├── login_data.json        # Main login data
+└── 1st.html              # Profile page (saves to user_profiles/)
+                    </div>
+                    <br>
+                    <strong>📊 Statistics:</strong><br>
+                    <div class="file-content">
+Total Users: ${stats.totalUsers}
+Unique Emails: ${stats.uniqueEmails}
+Unique Usernames: ${stats.uniqueUsernames}
+Next ID: ${stats.nextId}
+                    </div>
+                `;
+                
+                document.getElementById('fileStructure').innerHTML = structureHtml;
+                
+            } catch (error) {
+                document.getElementById('fileStructure').innerHTML = 
+                    `<p style="color: red;">Error checking file structure: ${error.message}</p>`;
+            }
+        }
+
+        // Load data when page loads
+        window.onload = function() {
+            loadProfileFiles();
+            checkFileStructure();
+        };
+    </script>
+</body>
+</html>

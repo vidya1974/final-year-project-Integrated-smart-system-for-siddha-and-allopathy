@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Kit & Bundle Request</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #007BFF; /* Blue background */
+            color: white;
+        }
+        header {
+            text-align: center;
+            padding: 20px;
+            background-color: #0056b3; /* Darker blue header */
+        }
+        header h1 {
+            margin: 0;
+        }
+        main {
+            padding: 20px;
+        }
+        .kit-form {
+            background: white;
+            color: black;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 500px;
+            margin: auto;
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        select, input, textarea, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            font-size: 1.1em;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .extra-btn {
+            background-color: #28a745; /* Green button */
+        }
+        .extra-btn:hover {
+            background-color: #1e7e34;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Medical Kit & Bundle Request</h1>
+</header>
+
+<main>
+    <!-- Removed onsubmit to prevent double load -->
+    <form class="kit-form" id="kitForm">
+        <label for="kitType">Select Kit Type:</label>
+        <select id="kitType" name="kitType" required>
+            <option value="">-- Choose a Kit --</option>
+            <option value="firstAid">First Aid Kit</option>
+            <option value="fever">Fever Kit</option>
+            <option value="covid">COVID Protection Kit</option>
+            <option value="cough">Cough & Cold Kit</option>
+            <option value="infection">Infection Prevention Kit</option>
+            <option value="custom">Custom Bundle</option>
+            <option value="diabetes">Diabetes Care Kit</option>
+            <option value="travel">Travel Medical Kit</option>
+            <option value="other">Other</option>
+        </select>
+
+        <label for="quantity">Quantity:</label>
+        <input type="number" id="quantity" name="quantity" placeholder="Enter quantity" min="1" required>
+
+        <label for="details">Additional Details / Customization:</label>
+        <textarea id="details" name="details" rows="4" placeholder="Describe your custom requirements..."></textarea>
+
+        <!-- Submit button goes to order.html -->
+        <button type="button" onclick="goToOrder()">Submit Request</button>
+
+        <!-- New button goes to category.html -->
+        <button type="button" class="extra-btn" onclick="goToCategory()">Shop Medicines</button>
+    </form>
+</main>
+
+<script>
+    // Get current user ID
+    function getCurrentUserId() {
+        const lastLogin = localStorage.getItem('lastLogin');
+        if (lastLogin) {
+            try {
+                const userData = JSON.parse(lastLogin);
+                return userData.id;
+            } catch (e) {
+                console.log('Error parsing user data from localStorage');
+            }
+        }
+        const urlParams = new URLSearchParams(window.location.search);
+        const userIdFromUrl = urlParams.get('userId');
+        if (userIdFromUrl) {
+            return userIdFromUrl;
+        }
+        return 1; // Default to 1 if no user ID found
+    }
+
+    // Load kit types from server
+    async function loadKitTypes() {
+        try {
+            const currentUserId = getCurrentUserId();
+            const response = await fetch(`/api/medicine-kits?userId=${currentUserId}`);
+            const data = await response.json();
+            
+            if (data.success && data.kitTypes) {
+                const kitTypeSelect = document.getElementById('kitType');
+                kitTypeSelect.innerHTML = '<option value="">-- Choose a Kit --</option>';
+                
+                data.kitTypes.forEach(kit => {
+                    const option = document.createElement('option');
+                    option.value = kit.value;
+                    option.textContent = `${kit.name} - ₹${kit.price}`;
+                    if (kit.price === 0) {
+                        option.textContent = kit.name;
+                    }
+                    kitTypeSelect.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('Error loading kit types:', error);
+        }
+    }
+
+    // Submit kit request
+    async function submitKitRequest() {
+        const kitType = document.getElementById('kitType').value;
+        const quantity = document.getElementById('quantity').value;
+        const details = document.getElementById('details').value;
+        
+        if (!kitType || !quantity) {
+            alert('Please fill in all required fields');
+            return;
+        }
+        
+        try {
+            const currentUserId = getCurrentUserId();
+            console.log('Submitting kit request for user ID:', currentUserId);
+            
+            const response = await fetch('/api/medicine-kits', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    kitType: kitType,
+                    quantity: parseInt(quantity),
+                    details: details,
+                    notes: "",
+                    userId: currentUserId
+                })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert("✅ Kit Request Submitted Successfully!\n\nKit Type: " + result.kit.kitName + 
+                      "\nQuantity: " + result.kit.quantity +
+                      "\nRequest Date: " + result.kit.requestDate +
+                      "\nDelivery Date: " + result.kit.deliveryDate +
+                      "\nStatus: " + result.kit.status +
+                      "\nKit ID: " + result.kit.id +
+                      "\nUser ID: " + result.userId);
+                
+                // Clear form
+                document.getElementById('kitForm').reset();
+                
+                // Redirect to order page
+                window.location.href = "order.html";
+            } else {
+                alert("Error submitting kit request: " + result.message);
+            }
+        } catch (error) {
+            console.error('Error submitting kit request:', error);
+            alert("Error submitting kit request. Please try again.");
+        }
+    }
+
+    function goToOrder() {
+        // Submit the form first, then go to order page
+        submitKitRequest();
+    }
+
+    function goToCategory() {
+        window.location.href = "category.html";
+    }
+
+    // Load kit types when page loads
+    window.addEventListener('load', function() {
+        loadKitTypes();
+    });
+</script>
+
+</body>
+</html>

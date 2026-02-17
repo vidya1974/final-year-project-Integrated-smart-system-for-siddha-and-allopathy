@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siddha Diet & Wellness Plan - Medicine Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .condition-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .condition-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .plan-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .plan-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .medicine-item, .exercise-item, .diet-item {
+            transition: all 0.3s ease;
+        }
+        .medicine-item:hover, .exercise-item:hover, .diet-item:hover {
+            transform: translateX(5px);
+            background-color: #f0f9ff;
+        }
+        .greeting {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            padding: 15px;
+            margin: 0;
+            font-size: 16px;
+            font-weight: 500;
+            text-align: center;
+            color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Header -->
+    <div class="bg-blue-600 text-white py-3 px-4 shadow-md">
+        <div class="flex items-center justify-center">
+            <h1 class="text-xl font-bold">Siddha Diet & Wellness</h1>
+        </div>
+    </div>
+
+    <!-- Greeting -->
+    <div class="greeting" id="greeting" style="display: none;">
+        Hello <span class="username" id="username">User</span>! 👋 Welcome to Siddha Wellness
+    </div>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Back Button -->
+        <div class="mb-6">
+            <a href="siddha.html" class="inline-flex items-center text-blue-600 hover:text-blue-800">
+                <i data-lucide="arrow-left" class="w-5 h-5 mr-2"></i>
+                Back to Siddha Medicines
+            </a>
+        </div>
+
+        <!-- Header Section -->
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Siddha Diet & Wellness Plans</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Choose your health condition to get personalized Siddha medicine recommendations, 
+                exercise routines, and diet plans for holistic healing.
+            </p>
+        </div>
+
+        <!-- Condition Selection -->
+        <div id="conditionSelection" class="mb-10">
+            <h3 class="text-xl font-semibold text-gray-800 mb-6 text-center">Select Your Health Condition</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <!-- Row 1 -->
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('diabetes')">
+                    <div class="flex items-center">
+                        <div class="bg-red-100 p-2 rounded-full mr-3"><i data-lucide="activity" class="w-5 h-5 text-red-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Diabetes</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('hypertension')">
+                    <div class="flex items-center">
+                        <div class="bg-purple-100 p-2 rounded-full mr-3"><i data-lucide="heart" class="w-5 h-5 text-purple-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Hypertension</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('obesity')">
+                    <div class="flex items-center">
+                        <div class="bg-orange-100 p-2 rounded-full mr-3"><i data-lucide="trending-down" class="w-5 h-5 text-orange-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Obesity</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('arthritis')">
+                    <div class="flex items-center">
+                        <div class="bg-blue-100 p-2 rounded-full mr-3"><i data-lucide="bone" class="w-5 h-5 text-blue-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Arthritis</h4>
+                    </div>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('digestive')">
+                    <div class="flex items-center">
+                        <div class="bg-green-100 p-2 rounded-full mr-3"><i data-lucide="stomach" class="w-5 h-5 text-green-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Digestive Issues</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('respiratory')">
+                    <div class="flex items-center">
+                        <div class="bg-cyan-100 p-2 rounded-full mr-3"><i data-lucide="lungs" class="w-5 h-5 text-cyan-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Respiratory</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('pcos')">
+                    <div class="flex items-center">
+                        <div class="bg-pink-100 p-2 rounded-full mr-3"><i data-lucide="venetian-mask" class="w-5 h-5 text-pink-600"></i></div>
+                        <h4 class="font-medium text-gray-800">PCOS</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('thyroid')">
+                    <div class="flex items-center">
+                        <div class="bg-yellow-100 p-2 rounded-full mr-3"><i data-lucide="gauge" class="w-5 h-5 text-yellow-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Thyroid</h4>
+                    </div>
+                </div>
+
+                <!-- Row 3 -->
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('cholesterol')">
+                    <div class="flex items-center">
+                        <div class="bg-red-100 p-2 rounded-full mr-3"><i data-lucide="activity" class="w-5 h-5 text-red-600"></i></div>
+                        <h4 class="font-medium text-gray-800">High Cholesterol</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('migraine')">
+                    <div class="flex items-center">
+                        <div class="bg-purple-100 p-2 rounded-full mr-3"><i data-lucide="alert-triangle" class="w-5 h-5 text-purple-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Migraine</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('insomnia')">
+                    <div class="flex items-center">
+                        <div class="bg-indigo-100 p-2 rounded-full mr-3"><i data-lucide="moon" class="w-5 h-5 text-indigo-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Insomnia</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('anemia')">
+                    <div class="flex items-center">
+                        <div class="bg-red-100 p-2 rounded-full mr-3"><i data-lucide="droplet" class="w-5 h-5 text-red-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Anemia</h4>
+                    </div>
+                </div>
+
+                <!-- Row 4 -->
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('acne')">
+                    <div class="flex items-center">
+                        <div class="bg-pink-100 p-2 rounded-full mr-3"><i data-lucide="circle" class="w-5 h-5 text-pink-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Acne</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('asthma')">
+                    <div class="flex items-center">
+                        <div class="bg-blue-100 p-2 rounded-full mr-3"><i data-lucide="wind" class="w-5 h-5 text-blue-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Asthma</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('constipation')">
+                    <div class="flex items-center">
+                        <div class="bg-orange-100 p-2 rounded-full mr-3"><i data-lucide="filter" class="w-5 h-5 text-orange-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Constipation</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('depression')">
+                    <div class="flex items-center">
+                        <div class="bg-gray-100 p-2 rounded-full mr-3"><i data-lucide="frown" class="w-5 h-5 text-gray-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Depression</h4>
+                    </div>
+                </div>
+
+                <!-- Row 5 -->
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('diarrhea')">
+                    <div class="flex items-center">
+                        <div class="bg-yellow-100 p-2 rounded-full mr-3"><i data-lucide="alert-circle" class="w-5 h-5 text-yellow-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Diarrhea</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('fatigue')">
+                    <div class="flex items-center">
+                        <div class="bg-amber-100 p-2 rounded-full mr-3"><i data-lucide="battery" class="w-5 h-5 text-amber-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Fatigue</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('gastritis')">
+                    <div class="flex items-center">
+                        <div class="bg-red-100 p-2 rounded-full mr-3"><i data-lucide="flame" class="w-5 h-5 text-red-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Gastritis</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('hairfall')">
+                    <div class="flex items-center">
+                        <div class="bg-violet-100 p-2 rounded-full mr-3"><i data-lucide="scissors" class="w-5 h-5 text-violet-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Hair Fall</h4>
+                    </div>
+                </div>
+
+                <!-- Row 6 -->
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('headache')">
+                    <div class="flex items-center">
+                        <div class="bg-indigo-100 p-2 rounded-full mr-3"><i data-lucide="alert-octagon" class="w-5 h-5 text-indigo-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Headache</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('heartburn')">
+                    <div class="flex items-center">
+                        <div class="bg-red-100 p-2 rounded-full mr-3"><i data-lucide="flame" class="w-5 h-5 text-red-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Heartburn</h4>
+                    </div>
+                </div>
+
+                
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('indigestion')">
+                    <div class="flex items-center">
+                        <div class="bg-amber-100 p-2 rounded-full mr-3"><i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Indigestion</h4>
+                    </div>
+                </div>
+
+                <!-- Row 7 -->
+                
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('jointpain')">
+                    <div class="flex items-center">
+                        <div class="bg-blue-100 p-2 rounded-full mr-3"><i data-lucide="bone" class="w-5 h-5 text-blue-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Joint Pain</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('kidneystone')">
+                    <div class="flex items-center">
+                        <div class="bg-cyan-100 p-2 rounded-full mr-3"><i data-lucide="droplet" class="w-5 h-5 text-cyan-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Kidney Stones</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('lowbp')">
+                    <div class="flex items-center">
+                        <div class="bg-blue-100 p-2 rounded-full mr-3"><i data-lucide="activity" class="w-5 h-5 text-blue-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Low BP</h4>
+                    </div>
+                </div>
+
+                <!-- Row 8 -->
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('memory')">
+                    <div class="flex items-center">
+                        <div class="bg-indigo-100 p-2 rounded-full mr-3"><i data-lucide="brain" class="w-5 h-5 text-indigo-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Memory Loss</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('menopause')">
+                    <div class="flex items-center">
+                        <div class="bg-pink-100 p-2 rounded-full mr-3"><i data-lucide="venetian-mask" class="w-5 h-5 text-pink-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Menopause</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('piles')">
+                    <div class="flex items-center">
+                        <div class="bg-red-100 p-2 rounded-full mr-3"><i data-lucide="alert-circle" class="w-5 h-5 text-red-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Piles</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('pimples')">
+                    <div class="flex items-center">
+                        <div class="bg-pink-100 p-2 rounded-full mr-3"><i data-lucide="circle" class="w-5 h-5 text-pink-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Pimples</h4>
+                    </div>
+                </div>
+
+                <!-- Row 9 -->
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('sinus')">
+                    <div class="flex items-center">
+                        <div class="bg-blue-100 p-2 rounded-full mr-3"><i data-lucide="wind" class="w-5 h-5 text-blue-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Sinusitis</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('skinallergy')">
+                    <div class="flex items-center">
+                        <div class="bg-yellow-100 p-2 rounded-full mr-3"><i data-lucide="alert-triangle" class="w-5 h-5 text-yellow-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Skin Allergy</h4>
+                    </div>
+                </div>
+
+                <div class="condition-card bg-white rounded-lg shadow-md p-4 border-2 border-transparent hover:border-blue-500" onclick="showPlan('stress')">
+                    <div class="flex items-center">
+                        <div class="bg-gray-100 p-2 rounded-full mr-3"><i data-lucide="frown" class="w-5 h-5 text-gray-600"></i></div>
+                        <h4 class="font-medium text-gray-800">Stress</h4>
+                    </div>
+                </div>
+
+                
+
+
+        <!-- Plan Display Section -->
+        <div id="planDisplay" class="hidden">
+            <button onclick="backToSelection()" class="mb-6 inline-flex items-center text-blue-600 hover:text-blue-800">
+                <i data-lucide="arrow-left" class="w-5 h-5 mr-2"></i>
+                Back to Conditions
+            </button>
+
+            <!-- Diabetes Plan -->
+            <div id="diabetes-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Diabetes Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Vijaysar Powder</h5>
+<p class="text-sm text-gray-600">1 tsp with warm water twice daily</p>
+<p class="text-sm text-gray-500">Helps control blood sugar levels</p>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Naval Seed Powder</h5>
+<p class="text-sm text-gray-600">1 tsp daily before meals</p>
+<p class="text-sm text-gray-500">Improves insulin sensitivity</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Brisk Walking</h5>
+<p class="text-sm text-gray-600">45 minutes daily</p>
+<p class="text-sm text-gray-500">Improves glucose metabolism</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Whole grains</li>
+<li>• Bitter gourd</li>
+<li>• Green leafy vegetables</li>
+<li>• Sprouts</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Sugary drinks</li>
+<li>• White rice excess</li>
+<li>• Sweets</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="uti-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">UTI Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Neermulli Kudineer</h5>
+<p class="text-sm text-gray-600">50ml twice daily</p>
+<p class="text-sm text-gray-500">Supports urinary health</p>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Coriander Water</h5>
+<p class="text-sm text-gray-600">1 glass daily</p>
+<p class="text-sm text-gray-500">Flushes toxins</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Light Walking</h5>
+<p class="text-sm text-gray-600">20 minutes daily</p>
+<p class="text-gray-500 text-sm">Improves circulation</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Coconut water</li>
+<li>• Watermelon</li>
+<li>• Barley water</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Spicy food</li>
+<li>• Carbonated drinks</li>
+<li>• Junk food</li>
+</ul>
+</div>
+
+</div>
+</div>
+
+
+
+            <!-- Hypertension Plan -->
+            <div  id="hypertension-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Hypertension Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Sarpagandha Tablets</h5>
+<p class="text-sm text-gray-600">1 tablet twice daily</p>
+<p class="text-sm text-gray-500">Helps reduce high blood pressure</p>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Arjuna Powder</h5>
+<p class="text-sm text-gray-600">1 tsp with warm water daily</p>
+<p class="text-sm text-gray-500">Supports heart health</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Brisk Walking</h5>
+<p class="text-sm text-gray-600">30–45 minutes daily</p>
+<p class="text-sm text-gray-500">Improves blood circulation</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Low salt diet</li>
+<li>• Fruits & vegetables</li>
+<li>• Whole grains</li>
+<li>• Garlic</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Excess salt</li>
+<li>• Processed foods</li>
+<li>• Fried foods</li>
+</ul>
+</div>
+
+</div>
+</div>
+
+
+            <!-- PCOS Plan -->
+            <div id="pcos-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">PCOS Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Ashoka Tablets</h5>
+<p class="text-sm text-gray-600">1 tablet twice daily</p>
+<p class="text-sm text-gray-500">Regulates menstrual cycle</p>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Shatavari Powder</h5>
+<p class="text-sm text-gray-600">1 tsp daily with milk</p>
+<p class="text-sm text-gray-500">Balances hormones</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Yoga & Cardio</h5>
+<p class="text-sm text-gray-600">30 minutes daily</p>
+<p class="text-sm text-gray-500">Helps weight management & hormone balance</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• High fiber foods</li>
+<li>• Whole grains</li>
+<li>• Fresh vegetables</li>
+<li>• Nuts & seeds</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Sugary foods</li>
+<li>• Refined carbs</li>
+<li>• Junk food</li>
+</ul>
+</div>
+
+</div>
+</div>
+
+
+            <!-- Thyroid Plan -->
+            <div id="thyroid-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Thyroid Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Kanchanar Guggulu</h5>
+<p class="text-sm text-gray-600">1 tablet twice daily</p>
+<p class="text-sm text-gray-500">Supports thyroid function</p>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Triphala Tablets</h5>
+<p class="text-sm text-gray-600">1 tablet daily</p>
+<p class="text-sm text-gray-500">Improves metabolism</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Yoga (Sarvangasana)</h5>
+<p class="text-sm text-gray-600">20 minutes daily</p>
+<p class="text-sm text-gray-500">Stimulates thyroid gland</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Iodine rich foods</li>
+<li>• Nuts</li>
+<li>• Whole grains</li>
+<li>• Fresh vegetables</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Excess soy</li>
+<li>• Processed food</li>
+<li>• Sugary snacks</li>
+</ul>
+</div>
+
+</div>
+</div>
+
+
+            <!-- Add more condition plans here following the same pattern -->
+            <!-- For brevity, I'll outline the structure for remaining conditions -->
+            <!-- 5. High Cholesterol -->
+            <div id="cholesterol-plan" class="plan-section">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Cholesterol Control</h3>
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="pill" class="w-6 h-6 mr-2 text-blue-600"></i>
+                        Siddha Medicines
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Guggulipid</h5>
+                            <p class="text-sm text-gray-600">Dosage: 500mg twice daily after meals</p>
+                            <p class="text-sm text-gray-500">Helps lower LDL cholesterol</p>
+                        </div>
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Arjunarishta</h5>
+                            <p class="text-sm text-gray-600">Dosage: 15ml with equal water after meals</p>
+                            <p class="text-sm text-gray-500">Supports heart health</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="activity" class="w-6 h-6 mr-2 text-green-600"></i>
+                        Recommended Exercises
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Brisk Walking</h5>
+                            <p class="text-sm text-gray-600">45 minutes daily, morning or evening</p>
+                            <p class="text-sm text-gray-500">Increases HDL (good) cholesterol</p>
+                        </div>
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Yoga - Kapalbhati</h5>
+                            <p class="text-sm text-gray-600">5 minutes daily, 3 rounds of 20 breaths</p>
+                            <p class="text-sm text-gray-500">Improves metabolism and circulation</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="apple" class="w-6 h-6 mr-2 text-orange-600"></i>
+                        Diet Recommendations
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Include</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Oats and whole grains</li>
+                                <li>• Nuts (almonds, walnuts)</li>
+                                <li>• Flaxseeds and chia seeds</li>
+                                <li>• Fatty fish (salmon, mackerel)</li>
+                                <li>• Garlic and turmeric</li>
+                            </ul>
+                        </div>
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Avoid</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Fried and processed foods</li>
+                                <li>• Full-fat dairy products</li>
+                                <li>• Red meat and organ meats</li>
+                                <li>• Baked goods with trans fats</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Migraine -->
+            <div id="migraine-plan" class="plan-section">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Migraine Relief</h3>
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="pill" class="w-6 h-6 mr-2 text-purple-600"></i>
+                        Siddha Medicines
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Sitopaladi Churna</h5>
+                            <p class="text-sm text-gray-600">Dosage: 3g with honey twice daily</p>
+                            <p class="text-sm text-gray-500">Relieves headache and nasal congestion</p>
+                        </div>
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Brahmi Ghrita</h5>
+                            <p class="text-sm text-gray-600">Dosage: 1 tsp with warm milk at bedtime</p>
+                            <p class="text-sm text-gray-500">Calms the nervous system</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="activity" class="w-6 h-6 mr-2 text-green-600"></i>
+                        Recommended Exercises
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Neck and Shoulder Stretches</h5>
+                            <p class="text-sm text-gray-600">5-10 minutes, 2-3 times daily</p>
+                            <p class="text-sm text-gray-500">Relieves tension that can trigger migraines</p>
+                        </div>
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Pranayama - Anulom Vilom</h5>
+                            <p class="text-sm text-gray-600">5 minutes daily in the morning</p>
+                            <p class="text-sm text-gray-500">Improves oxygen flow to the brain</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="apple" class="w-6 h-6 mr-2 text-orange-600"></i>
+                        Diet Recommendations
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Include</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Ginger tea</li>
+                                <li>• Leafy green vegetables</li>
+                                <li>• Nuts and seeds (magnesium-rich)</li>
+                                <li>• Fresh fruits (especially water-rich ones)</li>
+                                <li>• Whole grains</li>
+                            </ul>
+                        </div>
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Avoid</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Aged cheeses</li>
+                                <li>• Processed meats with nitrates</li>
+                                <li>• Alcohol (especially red wine)</li>
+                                <li>• Caffeine (in excess)</li>
+                                <li>• MSG and artificial sweeteners</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. Insomnia -->
+            <div id="insomnia-plan" class="plan-section">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Better Sleep</h3>
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="moon" class="w-6 h-6 mr-2 text-indigo-600"></i>
+                        Siddha Medicines
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Brahmi Vati</h5>
+                            <p class="text-sm text-gray-600">Dosage: 1 tablet with warm milk at bedtime</p>
+                            <p class="text-sm text-gray-500">Promotes relaxation and sound sleep</p>
+                        </div>
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Jatamansi Churna</h5>
+                            <p class="text-sm text-gray-600">Dosage: 3g with warm water before bed</p>
+                            <p class="text-sm text-gray-500">Calms the mind and induces sleep</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="moon" class="w-6 h-6 mr-2 text-indigo-600"></i>
+                        Bedtime Routine
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Yoga Nidra</h5>
+                            <p class="text-sm text-gray-600">15-20 minutes before sleep</p>
+                            <p class="text-sm text-gray-500">Deep relaxation technique for better sleep</p>
+                        </div>
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Legs Up the Wall Pose</h5>
+                            <p class="text-sm text-gray-600">5-10 minutes before bed</p>
+                            <p class="text-sm text-gray-500">Calms the nervous system</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="moon" class="w-6 h-6 mr-2 text-indigo-600"></i>
+                        Sleep Hygiene
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Evening Foods</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Warm milk with turmeric</li>
+                                <li>• Bananas (rich in magnesium)</li>
+                                <li>• Almonds and walnuts</li>
+                                <li>• Chamomile tea</li>
+                            </ul>
+                        </div>
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Avoid Before Bed</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Caffeine after 2 PM</li>
+                                <li>• Heavy or spicy meals</li>
+                                <li>• Alcohol before bedtime</li>
+                                <li>• Screen time 1 hour before sleep</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="gastritis-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Gastritis Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Amla Powder</h5>
+<p class="text-sm text-gray-600">1 tsp with warm water twice daily</p>
+<p class="text-sm text-gray-500">Reduces stomach acidity</p>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Jeeraga Chooranam</h5>
+<p class="text-sm text-gray-600">½ tsp after meals</p>
+<p class="text-sm text-gray-500">Improves digestion & relieves bloating</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Light Walking</h5>
+<p class="text-sm text-gray-600">15–20 minutes after meals</p>
+<p class="text-sm text-gray-500">Supports healthy digestion</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Buttermilk</li>
+<li>• Banana</li>
+<li>• Rice kanji</li>
+<li>• Warm water</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Spicy food</li>
+<li>• Oily food</li>
+<li>• Tea/coffee excess</li>
+<li>• Carbonated drinks</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="heartburn-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Heartburn Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Amla Powder</h5>
+<p class="text-sm text-gray-600">1 tsp with warm water twice daily</p>
+<p class="text-sm text-gray-500">Neutralizes stomach acid</p>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Licorice (Athimathuram) Powder</h5>
+<p class="text-sm text-gray-600">½ tsp before meals</p>
+<p class="text-sm text-gray-500">Soothes stomach lining</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Light Walking</h5>
+<p class="text-sm text-gray-600">15–20 minutes after meals</p>
+<p class="text-sm text-gray-500">Prevents acid reflux</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Banana</li>
+<li>• Oats</li>
+<li>• Buttermilk</li>
+<li>• Warm water</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Spicy food</li>
+<li>• Fried food</li>
+<li>• Coffee</li>
+<li>• Citrus fruits (excess)</li>
+</ul>
+</div>
+
+</div>
+</div>
+
+
+            <!-- 8. Anemia -->
+            <div id="anemia-plan" class="plan-section">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Anemia Management</h3>
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="droplet" class="w-6 h-6 mr-2 text-red-600"></i>
+                        Siddha Medicines
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Loha Bhasma</h5>
+                            <p class="text-sm text-gray-600">Dosage: 125mg with honey twice daily</p>
+                            <p class="text-sm text-gray-500">Rich iron supplement</p>
+                        </div>
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Dhatri Lauha</h5>
+                            <p class="text-sm text-gray-600">Dosage: 1-2 tablets with warm water after meals</p>
+                            <p class="text-sm text-gray-500">Boosts hemoglobin levels</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="activity" class="w-6 h-6 mr-2 text-green-600"></i>
+                        Recommended Exercises
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Light Walking</h5>
+                            <p class="text-sm text-gray-600">20-30 minutes daily</p>
+                            <p class="text-sm text-gray-500">Improves circulation without overexertion</p>
+                        </div>
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Deep Breathing</h5>
+                            <p class="text-sm text-gray-600">5 minutes, 3 times daily</p>
+                            <p class="text-sm text-gray-500">Increases oxygen supply to tissues</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="apple" class="w-6 h-6 mr-2 text-orange-600"></i>
+                        Diet Recommendations
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Iron-Rich Foods</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Leafy greens (spinach, kale)</li>
+                                <li>• Jaggery and dates</li>
+                                <li>• Beetroot and pomegranate</li>
+                                <li>• Legumes and lentils</li>
+                                <li>• Nuts and seeds</li>
+                            </ul>
+                        </div>
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Enhance Iron Absorption</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Vitamin C-rich foods with meals</li>
+                                <li>• Avoid tea/coffee with meals</li>
+                                <li>• Cook in iron cookware</li>
+                                <li>• Soak and sprout grains/legumes</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="acne-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Acne Care Plan</h3>
+
+<!-- 💊 Siddha Medicines -->
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="medicine-item p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Neem Tablets</h5>
+<p class="text-sm text-gray-600">Dosage: 1 tablet twice daily</p>
+<p class="text-sm text-gray-500">Purifies blood & reduces skin inflammation</p>
+</div>
+
+<div class="medicine-item p-4 border rounded-lg">
+<h5 class="font-semibold">Turmeric Paste</h5>
+<p class="text-sm text-gray-600">Apply externally once daily</p>
+<p class="text-sm text-gray-500">Reduces acne & prevents infection</p>
+</div>
+</div>
+
+<!-- 💚 Recommended Exercises -->
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="exercise-item p-4 border rounded-lg">
+<h5 class="font-semibold">Yoga & Meditation</h5>
+<p class="text-sm text-gray-600">20 minutes daily</p>
+<p class="text-sm text-gray-500">Improves hormonal balance</p>
+</div>
+</div>
+
+<!-- 🍎 Diet Recommendations -->
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Fresh fruits</li>
+<li>• Leafy greens</li>
+<li>• 3L water daily</li>
+<li>• Cucumber & carrot</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Oily food</li>
+<li>• Junk food</li>
+<li>• Sugary drinks</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="hairfall-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Hairfall Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Bhringraj Oil</h5>
+<p class="text-sm text-gray-600">Apply twice weekly</p>
+<p class="text-sm text-gray-500">Strengthens hair roots</p>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Amla Tablets</h5>
+<p class="text-sm text-gray-600">1 tablet daily</p>
+<p class="text-sm text-gray-500">Promotes hair growth</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Yoga & Head Massage</h5>
+<p class="text-sm text-gray-600">15 minutes daily</p>
+<p class="text-sm text-gray-500">Improves scalp circulation</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Protein rich foods</li>
+<li>• Spinach</li>
+<li>• Nuts & seeds</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Junk food</li>
+<li>• Excess sugar</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="headache-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Headache Relief Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Brahmi Ghrita</h5>
+<p class="text-sm text-gray-600">1 tsp at bedtime</p>
+<p class="text-sm text-gray-500">Reduces stress headaches</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Neck Stretching</h5>
+<p class="text-sm text-gray-600">10 minutes daily</p>
+<p class="text-sm text-gray-500">Relieves muscle tension</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Water</li>
+<li>• Ginger tea</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Excess caffeine</li>
+<li>• Skipping meals</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="indigestion-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Indigestion Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Inji (Ginger) Powder</h5>
+<p class="text-sm text-gray-600">½ tsp with warm water before meals</p>
+<p class="text-sm text-gray-500">Improves digestion</p>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Triphala Churna</h5>
+<p class="text-sm text-gray-600">1 tsp at bedtime</p>
+<p class="text-sm text-gray-500">Supports healthy digestion</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Light Walking After Meals</h5>
+<p class="text-sm text-gray-600">15 minutes</p>
+<p class="text-sm text-gray-500">Improves digestion process</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Warm water</li>
+<li>• Curd rice</li>
+<li>• Ginger tea</li>
+<li>• Light home food</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Spicy food</li>
+<li>• Oily food</li>
+<li>• Overeating</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="pimples-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Pimples Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Neem Capsules</h5>
+<p class="text-sm text-gray-600">1 capsule daily</p>
+<p class="text-sm text-gray-500">Purifies blood</p>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Turmeric Paste</h5>
+<p class="text-sm text-gray-600">Apply externally once daily</p>
+<p class="text-sm text-gray-500">Reduces inflammation</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Yoga & Hydration</h5>
+<p class="text-sm text-gray-600">20 minutes daily</p>
+<p class="text-sm text-gray-500">Improves hormonal balance</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Fruits</li>
+<li>• Leafy vegetables</li>
+<li>• 3L water daily</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Oily food</li>
+<li>• Junk food</li>
+<li>• Sugary snacks</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="skinallergy-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Skin Allergy Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Neem Powder</h5>
+<p class="text-sm text-gray-600">1 tsp daily</p>
+<p class="text-sm text-gray-500">Purifies blood & reduces allergy</p>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Aloe Vera Gel</h5>
+<p class="text-sm text-gray-600">Apply externally twice daily</p>
+<p class="text-sm text-gray-500">Soothes skin irritation</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Breathing Exercises</h5>
+<p class="text-sm text-gray-600">15 minutes daily</p>
+<p class="text-sm text-gray-500">Improves immunity</p>
+</div>
+
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Fresh fruits</li>
+<li>• Green vegetables</li>
+<li>• Coconut water</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Sea food (if allergic)</li>
+<li>• Packaged food</li>
+<li>• Artificial colors</li>
+</ul>
+</div>
+
+</div>
+</div>
+
+<div id="asthma-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Asthma Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+
+<div class="p-4 border rounded-lg mb-4">
+<h5 class="font-semibold">Thaleesathi Churnam</h5>
+<p class="text-sm text-gray-600">1 tsp with honey twice daily</p>
+<p class="text-sm text-gray-500">Relieves breathing difficulty</p>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Adathodai Manapagu</h5>
+<p class="text-sm text-gray-600">10ml twice daily</p>
+<p class="text-sm text-gray-500">Clears respiratory tract</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Pranayama</h5>
+<p class="text-sm text-gray-600">10 minutes daily</p>
+<p class="text-sm text-gray-500">Improves lung capacity</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Ginger tea</li>
+<li>• Garlic</li>
+<li>• Warm soups</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Cold drinks</li>
+<li>• Ice cream</li>
+<li>• Dust exposure</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="constipation-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Constipation Relief Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Triphala Churna</h5>
+<p class="text-sm text-gray-600">1 tsp at bedtime</p>
+<p class="text-sm text-gray-500">Improves digestion & bowel movement</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Morning Walk</h5>
+<p class="text-sm text-gray-600">30 minutes daily</p>
+<p class="text-sm text-gray-500">Stimulates digestion</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• High fiber foods</li>
+<li>• Warm water in morning</li>
+<li>• Fruits & vegetables</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Junk food</li>
+<li>• Processed foods</li>
+<li>• Excess tea/coffee</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="depression-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Depression Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Brahmi Tablets</h5>
+<p class="text-sm text-gray-600">1 tablet twice daily</p>
+<p class="text-sm text-gray-500">Improves mental clarity</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Meditation</h5>
+<p class="text-sm text-gray-600">20 minutes daily</p>
+<p class="text-sm text-gray-500">Reduces stress & anxiety</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Nuts & seeds</li>
+<li>• Fresh fruits</li>
+<li>• Herbal tea</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Alcohol</li>
+<li>• Excess caffeine</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="jointpain-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Joint Pain Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Shallaki Tablets</h5>
+<p class="text-sm text-gray-600">1 tablet twice daily</p>
+<p class="text-sm text-gray-500">Reduces inflammation</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Stretching</h5>
+<p class="text-sm text-gray-600">15 minutes daily</p>
+<p class="text-sm text-gray-500">Improves flexibility</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Turmeric milk</li>
+<li>• Omega-3 rich foods</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Fried foods</li>
+<li>• Processed meat</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="kidneystone-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Kidney Stone Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Varunadi Kashayam</h5>
+<p class="text-sm text-gray-600">15ml twice daily</p>
+<p class="text-sm text-gray-500">Helps dissolve kidney stones</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Brisk Walking</h5>
+<p class="text-sm text-gray-600">30 minutes daily</p>
+<p class="text-sm text-gray-500">Improves metabolism</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• 3–4L water daily</li>
+<li>• Lemon water</li>
+<li>• Coconut water</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Excess salt</li>
+<li>• Soft drinks</li>
+<li>• Processed food</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="lowbp-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Low Blood Pressure Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Arjuna Powder</h5>
+<p class="text-sm text-gray-600">1 tsp with warm water</p>
+<p class="text-sm text-gray-500">Supports heart health</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Light Yoga</h5>
+<p class="text-sm text-gray-600">20 minutes daily</p>
+<p class="text-sm text-gray-500">Improves circulation</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Dates & raisins</li>
+<li>• Salted buttermilk</li>
+<li>• Plenty of fluids</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Skipping meals</li>
+<li>• Excess alcohol</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="memory-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Memory Improvement Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Brahmi Syrup</h5>
+<p class="text-sm text-gray-600">10ml daily</p>
+<p class="text-sm text-gray-500">Enhances brain function</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Meditation</h5>
+<p class="text-sm text-gray-600">15 minutes daily</p>
+<p class="text-sm text-gray-500">Improves concentration</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Almonds</li>
+<li>• Walnuts</li>
+<li>• Fresh fruits</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Excess sugar</li>
+<li>• Junk food</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="menopause-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Menopause Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Shatavari Tablets</h5>
+<p class="text-sm text-gray-600">1 tablet twice daily</p>
+<p class="text-sm text-gray-500">Balances hormones</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Yoga</h5>
+<p class="text-sm text-gray-600">20 minutes daily</p>
+<p class="text-sm text-gray-500">Reduces mood swings</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Calcium rich foods</li>
+<li>• Soy products</li>
+<li>• Leafy greens</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Excess caffeine</li>
+<li>• Spicy foods</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="piles-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Piles Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Triphala Churna</h5>
+<p class="text-sm text-gray-600">1 tsp at bedtime</p>
+<p class="text-sm text-gray-500">Relieves constipation & reduces swelling</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Walking</h5>
+<p class="text-sm text-gray-600">30 minutes daily</p>
+<p class="text-sm text-gray-500">Improves digestion</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• High fiber diet</li>
+<li>• Warm water</li>
+<li>• Fruits & vegetables</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Spicy food</li>
+<li>• Fried food</li>
+<li>• Alcohol</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="sinus-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Sinus Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Thuthuvalai Syrup</h5>
+<p class="text-sm text-gray-600">10ml twice daily</p>
+<p class="text-sm text-gray-500">Clears nasal congestion</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Steam Inhalation</h5>
+<p class="text-sm text-gray-600">Once daily</p>
+<p class="text-sm text-gray-500">Relieves sinus pressure</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Warm soups</li>
+<li>• Ginger tea</li>
+<li>• Garlic</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Cold drinks</li>
+<li>• Ice cream</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="stress-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Stress Relief Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Ashwagandha</h5>
+<p class="text-sm text-gray-600">1 tablet twice daily</p>
+<p class="text-sm text-gray-500">Reduces stress hormones</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Meditation & Pranayama</h5>
+<p class="text-sm text-gray-600">20 minutes daily</p>
+<p class="text-sm text-gray-500">Improves mental peace</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Herbal tea</li>
+<li>• Nuts</li>
+<li>• Fresh fruits</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Excess caffeine</li>
+<li>• Fast food</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="fatigue-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Fatigue Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Ashwagandha Tablets</h5>
+<p class="text-sm text-gray-600">1 tablet twice daily</p>
+<p class="text-sm text-gray-500">Boosts energy levels</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Light Walking</h5>
+<p class="text-sm text-gray-600">20 minutes daily</p>
+<p class="text-sm text-gray-500">Improves stamina</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Dates</li>
+<li>• Dry fruits</li>
+<li>• Milk</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Skipping meals</li>
+<li>• Excess junk food</li>
+</ul>
+</div>
+
+</div>
+</div>
+<div id="diarrhea-plan" class="plan-section">
+<h3 class="text-2xl font-bold text-gray-800 mb-6">Diarrhea Care Plan</h3>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💊 Siddha Medicines</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Nutmeg Powder</h5>
+<p class="text-sm text-gray-600">Pinch with honey twice daily</p>
+<p class="text-sm text-gray-500">Controls loose motion</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+<h4 class="text-xl font-semibold mb-4">💚 Recommended Exercises</h4>
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold">Rest & Hydration</h5>
+<p class="text-sm text-gray-600">ORS & fluids regularly</p>
+<p class="text-sm text-gray-500">Prevents dehydration</p>
+</div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+<h4 class="text-xl font-semibold mb-4">🍎 Diet Recommendations</h4>
+
+<div class="bg-blue-50 p-4 rounded-lg mb-4">
+<h5 class="font-semibold mb-2">Foods to Include</h5>
+<ul class="text-sm space-y-1">
+<li>• Rice kanji</li>
+<li>• Banana</li>
+<li>• Curd rice</li>
+</ul>
+</div>
+
+<div class="p-4 border rounded-lg">
+<h5 class="font-semibold mb-2">Foods to Avoid</h5>
+<ul class="text-sm space-y-1">
+<li>• Spicy food</li>
+<li>• Oily food</li>
+</ul>
+</div>
+
+</div>
+</div>
+
+
+            <!-- 30. Thyroid -->
+            <div id="thyroid-plan" class="plan-section">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Thyroid Balance</h3>
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="activity" class="w-6 h-6 mr-2 text-yellow-600"></i>
+                        Siddha Medicines
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Kanchanara Guggulu</h5>
+                            <p class="text-sm text-gray-600">Dosage: 2 tablets twice daily with warm water</p>
+                            <p class="text-sm text-gray-500">Supports thyroid function</p>
+                        </div>
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Varunadi Kashayam</h5>
+                            <p class="text-sm text-gray-600">Dosage: 15ml with equal water before meals</p>
+                            <p class="text-sm text-gray-500">Helps regulate thyroid hormones</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="activity" class="w-6 h-6 mr-2 text-green-600"></i>
+                        Recommended Exercises
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Surya Namaskar</h5>
+                            <p class="text-sm text-gray-600">12 rounds daily in the morning</p>
+                            <p class="text-sm text-gray-500">Stimulates thyroid gland</p>
+                        </div>
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Sarvangasana (Shoulder Stand)</h5>
+                            <p class="text-sm text-gray-600">Hold for 30 seconds, 3 rounds</p>
+                            <p class="text-sm text-gray-500">Improves blood circulation to thyroid</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="apple" class="w-6 h-6 mr-2 text-orange-600"></i>
+                        Diet Recommendations
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Include</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Coconut and coconut oil</li>
+                                <li>• Brazil nuts (rich in selenium)</li>
+                                <li>• Pumpkin seeds and sunflower seeds</li>
+                                <li>• Seaweed and seafood (iodine sources)</li>
+                                <li>• Fresh fruits and vegetables</li>
+                            </ul>
+                        </div>
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Avoid</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Processed foods and refined sugar</li>
+                                <li>• Soy products (in excess)</li>
+                                <li>• Cruciferous vegetables (raw, in excess)</li>
+                                <li>• Alcohol and caffeine</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hypertension Plan -->
+            <div id="hypertension-plan" class="plan-section">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Hypertension Management Plan</h3>
+                
+                <!-- Medicines -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="pill" class="w-6 h-6 mr-2 text-purple-600"></i>
+                        Siddha Medicines
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Rasagandhi Mezhugu</h5>
+                            <p class="text-sm text-gray-600">Dosage: 1 tablet twice daily</p>
+                            <p class="text-sm text-gray-500">Helps lower blood pressure</p>
+                        </div>
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Sarvangadhara Tailam</h5>
+                            <p class="text-sm text-gray-600">External application: gentle head massage</p>
+                            <p class="text-sm text-gray-500">Relaxes mind and body</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exercises -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="activity" class="w-6 h-6 mr-2 text-green-600"></i>
+                        Recommended Exercises
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Meditation</h5>
+                            <p class="text-sm text-gray-600">20 minutes daily</p>
+                            <p class="text-sm text-gray-500">Reduces stress and blood pressure</p>
+                        </div>
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Shavasana</h5>
+                            <p class="text-sm text-gray-600">10-15 minutes daily</p>
+                            <p class="text-sm text-gray-500">Deep relaxation technique</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diet -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="apple" class="w-6 h-6 mr-2 text-orange-600"></i>
+                        Diet Recommendations
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Include</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Garlic - 2-3 cloves daily</li>
+                                <li>• Gooseberry (Amla)</li>
+                                <li>• Fresh fruits and vegetables</li>
+                                <li>• Low-fat dairy</li>
+                                <li>• Whole grains</li>
+                            </ul>
+                        </div>
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Avoid</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• High salt foods</li>
+                                <li>• Fried and oily foods</li>
+                                <li>• Excessive caffeine</li>
+                                <li>• Alcohol</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Obesity Plan -->
+            <div id="obesity-plan" class="plan-section">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Weight Management Plan</h3>
+                
+                <!-- Medicines -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="pill" class="w-6 h-6 mr-2 text-orange-600"></i>
+                        Siddha Medicines
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Triphala Churna</h5>
+                            <p class="text-sm text-gray-600">Dosage: 1 teaspoon with warm water at bedtime</p>
+                            <p class="text-sm text-gray-500">Aids digestion and detoxification</p>
+                        </div>
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Guggulu Churna</h5>
+                            <p class="text-sm text-gray-600">Dosage: 1-2 grams with warm water</p>
+                            <p class="text-sm text-gray-500">Helps in fat metabolism</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exercises -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="activity" class="w-6 h-6 mr-2 text-green-600"></i>
+                        Recommended Exercises
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Brisk Walking</h5>
+                            <p class="text-sm text-gray-600">45-60 minutes daily</p>
+                            <p class="text-sm text-gray-500">Morning or evening on empty stomach</p>
+                        </div>
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Kapalabhati Pranayama</h5>
+                            <p class="text-sm text-gray-600">5 rounds of 20 breaths each</p>
+                            <p class="text-sm text-gray-500">Increases metabolic rate</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diet -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="apple" class="w-6 h-6 mr-2 text-orange-600"></i>
+                        Diet Recommendations
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Include</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Warm lemon water in the morning</li>
+                                <li>• Raw vegetables and salads</li>
+                                <li>• Whole grains like barley and millets</li>
+                                <li>• Spices: Turmeric, black pepper, ginger</li>
+                            </ul>
+                        </div>
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Avoid</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Processed and junk food</li>
+                                <li>• Cold drinks and alcohol</li>
+                                <li>• Heavy desserts</li>
+                                <li>• Late night meals</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Arthritis Plan -->
+            <div id="arthritis-plan" class="plan-section">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Arthritis Relief Plan</h3>
+                
+                <!-- Medicines -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="pill" class="w-6 h-6 mr-2 text-blue-600"></i>
+                        Siddha Medicines
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Nirgundi Tailam</h5>
+                            <p class="text-sm text-gray-600">External application on affected joints</p>
+                            <p class="text-sm text-gray-500">Reduces pain and inflammation</p>
+                        </div>
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Shallaki (Boswellia serrata)</h5>
+                            <p class="text-sm text-gray-600">500mg twice daily with warm water</p>
+                            <p class="text-sm text-gray-500">Natural anti-inflammatory</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exercises -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="activity" class="w-6 h-6 mr-2 text-green-600"></i>
+                        Recommended Exercises
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Gentle Joint Movements</h5>
+                            <p class="text-sm text-gray-600">10-15 minutes daily</p>
+                            <p class="text-sm text-gray-500">Improves joint mobility</p>
+                        </div>
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Water Therapy</h5>
+                            <p class="text-sm text-gray-600">20-30 minutes, 3 times a week</p>
+                            <p class="text-sm text-gray-500">Reduces joint stress</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diet -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="apple" class="w-6 h-6 mr-2 text-orange-600"></i>
+                        Diet Recommendations
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Include</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Turmeric milk (golden milk)</li>
+                                <li>• Ginger and garlic in cooking</li>
+                                <li>• Omega-3 rich foods (flaxseeds, walnuts)</li>
+                                <li>• Fresh fruits and vegetables</li>
+                            </ul>
+                        </div>
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Avoid</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Nightshade vegetables (tomatoes, potatoes, eggplant)</li>
+                                <li>• Processed and fried foods</li>
+                                <li>• Excessive salt and sugar</li>
+                                <li>• Alcohol and tobacco</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Digestive Plan -->
+            <div id="digestive-plan" class="plan-section">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Digestive Health Plan</h3>
+                
+                <!-- Medicines -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="pill" class="w-6 h-6 mr-2 text-green-600"></i>
+                        Siddha Medicines
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Hingvastak Churna</h5>
+                            <p class="text-sm text-gray-600">1/2 tsp with warm water after meals</p>
+                            <p class="text-sm text-gray-500">Relieves gas and bloating</p>
+                        </div>
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Amla Juice</h5>
+                            <p class="text-sm text-gray-600">20ml with warm water in the morning</p>
+                            <p class="text-sm text-gray-500">Improves digestion and detoxification</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exercises -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="activity" class="w-6 h-6 mr-2 text-green-600"></i>
+                        Recommended Exercises
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Vajrasana</h5>
+                            <p class="text-sm text-gray-600">5-10 minutes after meals</p>
+                            <p class="text-sm text-gray-500">Aids in digestion</p>
+                        </div>
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Walking</h5>
+                            <p class="text-sm text-gray-600">15-20 minutes after meals</p>
+                            <p class="text-sm text-gray-500">Stimulates digestion</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diet -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="apple" class="w-6 h-6 mr-2 text-orange-600"></i>
+                        Diet Recommendations
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Include</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Cumin, coriander, and fennel tea</li>
+                                <li>• Ginger and lemon in warm water</li>
+                                <li>• Buttermilk with roasted cumin powder</li>
+                                <li>• Cooked vegetables and soups</li>
+                            </ul>
+                        </div>
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Avoid</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Heavy, oily, and fried foods</li>
+                                <li>• Cold drinks and ice cream</li>
+                                <li>• Raw salads and uncooked foods</li>
+                                <li>• Excessive tea and coffee</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Respiratory Plan -->
+            <div id="respiratory-plan" class="plan-section">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Respiratory Wellness Plan</h3>
+                
+                <!-- Medicines -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="pill" class="w-6 h-6 mr-2 text-cyan-600"></i>
+                        Siddha Medicines
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Tulsi (Holy Basil) Leaves</h5>
+                            <p class="text-sm text-gray-600">5-10 leaves chewed daily or as tea</p>
+                            <p class="text-sm text-gray-500">Boosts respiratory immunity</p>
+                        </div>
+                        <div class="medicine-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Chyawanprash</h5>
+                            <p class="text-sm text-gray-600">1 tsp with warm milk at bedtime</p>
+                            <p class="text-sm text-gray-500">Strengthens lungs and immunity</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exercises -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="activity" class="w-6 h-6 mr-2 text-green-600"></i>
+                        Recommended Exercises
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Pranayama - Anulom Vilom</h5>
+                            <p class="text-sm text-gray-600">5-10 minutes daily</p>
+                            <p class="text-sm text-gray-500">Improves lung capacity</p>
+                        </div>
+                        <div class="exercise-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Bhastrika Pranayama</h5>
+                            <p class="text-sm text-gray-600">3 rounds of 10 breaths each</p>
+                            <p class="text-sm text-gray-500">Strengthens respiratory system</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diet -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="apple" class="w-6 h-6 mr-2 text-orange-600"></i>
+                        Diet Recommendations
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Include</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Turmeric milk with black pepper</li>
+                                <li>• Ginger and honey mixture</li>
+                                <li>• Warm herbal teas (tulsi, ginger, cinnamon)</li>
+                                <li>• Garlic and onions in cooking</li>
+                            </ul>
+                        </div>
+                        <div class="diet-item p-3 border rounded-lg">
+                            <h5 class="font-semibold text-gray-800">Foods to Avoid</h5>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Cold foods and drinks</li>
+                                <li>• Dairy products (increases mucus)</li>
+                                <li>• Fried and processed foods</li>
+                                <li>• Excessive sweets</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Show personalized greeting
+        function showPersonalizedGreeting() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const usernameFromUrl = urlParams.get('username');
+            const usernameFromStorage = localStorage.getItem('currentUser');
+            const defaultUsername = 'User';
+            
+            let usernameToShow = usernameFromUrl || usernameFromStorage || defaultUsername;
+            
+            if (usernameToShow) {
+                document.getElementById('username').textContent = usernameToShow;
+                document.getElementById('greeting').style.display = 'block';
+                localStorage.setItem('currentUser', usernameToShow);
+            }
+        }
+
+        // Show plan for selected condition
+        function showPlan(condition) {
+            document.getElementById('conditionSelection').classList.add('hidden');
+            document.getElementById('planDisplay').classList.remove('hidden');
+            
+            // Hide all plans
+            document.querySelectorAll('.plan-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected plan
+            const selectedPlan = document.getElementById(condition + '-plan');
+            if (selectedPlan) {
+                selectedPlan.classList.add('active');
+            }
+            
+            // Re-initialize Lucide icons
+            lucide.createIcons();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Back to condition selection
+        function backToSelection() {
+            document.getElementById('planDisplay').classList.add('hidden');
+            document.getElementById('conditionSelection').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            showPersonalizedGreeting();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

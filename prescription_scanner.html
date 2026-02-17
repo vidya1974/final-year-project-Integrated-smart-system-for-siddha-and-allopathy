@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescription Scanner - Medicine Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 500px;
+            margin: 20px auto;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            background: #000;
+        }
+        #camera {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            pointer-events: none;
+        }
+        .scan-area {
+            flex: 1;
+            border: 2px dashed rgba(255, 255, 255, 0.8);
+            margin: 10px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .scan-area::before {
+            content: 'Position prescription here';
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            pointer-events: auto;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .medicine-list {
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .medicine-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .medicine-info {
+            flex: 1;
+        }
+        .medicine-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .medicine-dosage {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        #fileInput {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header with Back Button -->
+        <header class="flex items-center mb-8">
+            <a href="category.html" class="text-blue-600 hover:text-blue-800 mr-4">
+                <span class="material-icons">arrow_back</span>
+            </a>
+            <h1 class="text-2xl font-bold text-gray-800">Prescription Scanner</h1>
+        </header>
+
+        <!-- Camera Section -->
+        <div id="cameraSection">
+            <div class="camera-container bg-black">
+                <video id="camera" autoplay playsinline class="w-full"></video>
+                <div class="camera-overlay">
+                    <div class="flex justify-between w-full">
+                        <div class="bg-black bg-opacity-50 text-white px-3 py-1 rounded-full text-sm">
+                            <span id="cameraStatus">Initializing camera...</span>
+                        </div>
+                    </div>
+                    <div class="scan-area"></div>
+                    <div class="controls">
+                        <button id="captureBtn" class="btn btn-primary" disabled>
+                            <span class="material-icons">camera_alt</span>
+                            Capture
+                        </button>
+                        <button id="uploadBtn" class="btn btn-secondary">
+                            <span class="material-icons">upload</span>
+                            Upload
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" capture="environment">
+        </div>
+
+        <!-- Scanned Results Section (Initially Hidden) -->
+        <div id="resultsSection" class="hidden">
+            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                <h2 class="text-xl font-bold mb-4">Scanned Prescription</h2>
+                <div id="scannedImageContainer" class="mb-4">
+                    <img id="scannedImage" class="max-w-full h-auto rounded-lg" src="" alt="Scanned Prescription">
+                </div>
+                <div id="medicineResults" class="space-y-4">
+                    <!-- Medicine items will be added here dynamically -->
+                </div>
+                <div class="mt-6 flex justify-between">
+                    <button id="rescanBtn" class="btn btn-secondary">
+                        <span class="material-icons">refresh</span>
+                        Rescan
+                    </button>
+                    <a href="order.html" class="btn btn-primary" id="proceedToOrder">
+                        <span>Proceed to Order</span>
+                        <span class="material-icons">arrow_forward</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Link to My Medicine -->
+        <div class="text-center mt-8">
+            <a href="medicine.html" class="text-blue-600 hover:text-blue-800 flex items-center justify-center">
+                <span class="material-icons mr-2">medication</span>
+                View My Medicine
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const cameraSection = document.getElementById('cameraSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const camera = document.getElementById('camera');
+        const captureBtn = document.getElementById('captureBtn');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const fileInput = document.getElementById('fileInput');
+        const rescanBtn = document.getElementById('rescanBtn');
+        const scannedImage = document.getElementById('scannedImage');
+        const medicineResults = document.getElementById('medicineResults');
+        const cameraStatus = document.getElementById('cameraStatus');
+        const proceedToOrder = document.getElementById('proceedToOrder');
+
+        let stream = null;
+
+        // Start camera
+        async function startCamera() {
+            try {
+                // Stop any existing stream
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+                
+                // Request camera access
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'environment',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false 
+                });
+                
+                // Set video source
+                camera.srcObject = stream;
+                cameraStatus.textContent = 'Camera Ready';
+                captureBtn.disabled = false;
+                
+                // Play the video
+                return camera.play();
+            } catch (err) {
+                console.error('Error accessing camera:', err);
+                cameraStatus.textContent = 'Camera access denied. Please allow camera access to scan prescriptions.';
+                captureBtn.disabled = true;
+                throw err;
+            }
+        }
+
+        // Capture image from camera
+        async function captureImage() {
+            try {
+                // Pause the video
+                camera.pause();
+                
+                // Create canvas to capture image
+                const canvas = document.createElement('canvas');
+                canvas.width = camera.videoWidth;
+                canvas.height = camera.videoHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(camera, 0, 0, canvas.width, canvas.height);
+                
+                // Stop camera
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                
+                // Process the captured image
+                const imageDataUrl = canvas.toDataURL('image/jpeg');
+                processImage(imageDataUrl);
+            } catch (error) {
+                console.error('Error capturing image:', error);
+                alert('Error capturing image. Please try again.');
+                resetToCamera();
+            }
+        }
+
+        // Handle file upload
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // Check if file is an image
+                if (!file.type.match('image.*')) {
+                    alert('Please select an image file (JPEG, PNG, etc.)');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    processImage(e.target.result);
+                };
+                reader.onerror = function(error) {
+                    console.error('Error reading file:', error);
+                    alert('Error reading file. Please try another image.');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Process the image
+        function processImage(imageData) {
+            try {
+                // Show the captured/uploaded image
+                scannedImage.src = imageData;
+                showResults();
+                
+                // Show loading state
+                medicineResults.innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
+                        <p class="mt-4 text-gray-600">Scanning prescription...</p>
+                    </div>`;
+                
+                // Simulate OCR processing with a slight delay
+                setTimeout(() => {
+                    // Mock data - in a real app, this would come from an OCR API
+                    const mockMedicines = [
+                        { name: 'Amoxicillin', dosage: '500mg', frequency: 'Twice daily', duration: '7 days' },
+                        { name: 'Paracetamol', dosage: '650mg', frequency: 'As needed', duration: '5 days' },
+                        { name: 'Ibuprofen', dosage: '400mg', frequency: 'Every 6 hours', duration: '3 days' }
+                    ];
+                    displayMedicineResults(mockMedicines);
+                }, 2000);
+            } catch (error) {
+                console.error('Error processing image:', error);
+                medicineResults.innerHTML = `
+                    <div class="text-red-500 text-center p-4">
+                        Error processing image. Please try again.
+                        <p class="text-sm text-gray-500 mt-2">${error.message}</p>
+                    </div>`;
+            }
+        }
+
+        // Show results section
+        function showResults() {
+            cameraSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // Display medicine results
+        function displayMedicineResults(medicines) {
+            medicineResults.innerHTML = '';
+            
+            if (!medicines || medicines.length === 0) {
+                medicineResults.innerHTML = `
+                    <div class="text-center py-4 text-gray-500">
+                        No medicines detected. Please try again with a clearer image.
+                    </div>`;
+                return;
+            }
+            
+            const header = document.createElement('div');
+            header.className = 'bg-blue-50 p-3 rounded-t-lg flex justify-between font-medium text-gray-700';
+            header.innerHTML = `
+                <div class="w-1/2">Medicine</div>
+                <div class="w-1/4 text-center">Dosage</div>
+                <div class="w-1/4 text-right">Frequency</div>
+            `;
+            medicineResults.appendChild(header);
+            
+            medicines.forEach((med, index) => {
+                const medElement = document.createElement('div');
+                medElement.className = 'bg-white p-3 border-b border-gray-100 flex items-center';
+                medElement.innerHTML = `
+                    <div class="w-1/2 font-medium text-gray-800">${med.name}</div>
+                    <div class="w-1/4 text-center text-blue-600">${med.dosage || 'N/A'}</div>
+                    <div class="w-1/4 text-right text-sm text-gray-600">${med.frequency || 'N/A'}</div>
+                `;
+                medicineResults.appendChild(medElement);
+            });
+            
+            // Add total count
+            const totalElement = document.createElement('div');
+            totalElement.className = 'bg-gray-50 p-3 rounded-b-lg text-right text-sm text-gray-600';
+            totalElement.textContent = `${medicines.length} medicine${medicines.length !== 1 ? 's' : ''} detected`;
+            medicineResults.appendChild(totalElement);
+        }
+
+        // Reset to camera view
+        function resetToCamera() {
+            // Clear previous results
+            medicineResults.innerHTML = '';
+            fileInput.value = '';
+            
+            // Show camera section and hide results
+            cameraSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            
+            // Restart the camera
+            startCamera().catch(err => {
+                console.error('Error restarting camera:', err);
+                cameraStatus.textContent = 'Failed to start camera. Please refresh the page and allow camera access.';
+            });
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize camera
+            startCamera().catch(console.error);
+            
+            // Capture button
+            captureBtn.addEventListener('click', captureImage);
+            
+            // Upload button
+            uploadBtn.addEventListener('click', () => {
+                // Stop the camera when uploading
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                fileInput.click();
+            });
+            
+            // File input change
+            fileInput.addEventListener('change', handleFileUpload);
+            
+            // Rescan button
+            rescanBtn.addEventListener('click', resetToCamera);
+            
+            // Proceed to order button
+            proceedToOrder.addEventListener('click', (e) => {
+                // In a real app, you might want to save the scanned data here
+                console.log('Proceeding to order...');
+                // window.location.href = 'order.html';
+            });
+            
+            // Back button in header
+            const backButton = document.querySelector('header a');
+            if (backButton) {
+                backButton.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    console.log('Going back...');
+                    // window.location.href = 'category.html';
+                });
+            }
+        });
+
+        // Handle page visibility changes
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && !stream) {
+                // Restart camera if it's not active and the page becomes visible again
+                resetToCamera();
+            }
+        });
+    </script>
+</body>
+</html>

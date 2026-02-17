@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Medicine Availability System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .btn {
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            background: #e9ecef;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .cities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .city-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #007BFF;
+        }
+        .city-card.available {
+            border-left-color: #28a745;
+        }
+        .city-card.not-available {
+            border-left-color: #dc3545;
+        }
+        .city-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        .city-state {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .availability-status {
+            margin-top: 10px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .available-status {
+            background: #d4edda;
+            color: #155724;
+        }
+        .not-available-status {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .test-scenarios {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .scenario {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #007BFF;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Test Medicine Availability System</h1>
+        
+        <div class="form-group">
+            <label for="testMedicine">Medicine Name:</label>
+            <input type="text" id="testMedicine" placeholder="Enter medicine name" value="Paracetamol">
+        </div>
+        <div class="form-group">
+            <label for="testLocation">Location:</label>
+            <input type="text" id="testLocation" placeholder="Enter city name" value="Mumbai">
+        </div>
+        
+        <button class="btn" onclick="testAvailability()">🔍 Check Availability</button>
+        <button class="btn btn-success" onclick="loadAllCities()">📋 Show All Cities</button>
+        <button class="btn" onclick="testRandomCities()">🎲 Test Random Cities</button>
+        <button class="btn" onclick="clearResults()">🗑️ Clear Results</button>
+        
+        <div id="result" class="result" style="display: none;"></div>
+        <div id="citiesList" class="cities-grid" style="display: none;"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>📋 Test Scenarios</h2>
+        <div class="test-scenarios">
+            <div class="scenario">
+                <h3>✅ Available Cities</h3>
+                <p>Test with: Mumbai, Delhi, Bangalore, Chennai, Kolkata, Hyderabad, Pune, Ahmedabad, Jaipur, Surat</p>
+            </div>
+            <div class="scenario">
+                <h3>❌ Not Available Cities</h3>
+                <p>Test with: Meerut, Rajkot, Kalyan-Dombivali, Vasai-Virar, Varanasi, Srinagar, Aurangabad</p>
+            </div>
+            <div class="scenario">
+                <h3>🔍 Partial Match</h3>
+                <p>Test with: "Mum" (should find Mumbai), "Del" (should find Delhi), "Bang" (should find Bangalore)</p>
+            </div>
+            <div class="scenario">
+                <h3>❓ Unknown City</h3>
+                <p>Test with: "UnknownCity", "XYZ", "TestLocation" (should show not found message)</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function testAvailability() {
+            const medicine = document.getElementById('testMedicine').value.trim();
+            const location = document.getElementById('testLocation').value.trim();
+
+            if (!medicine || !location) {
+                alert('Please enter both medicine name and location');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/check-availability', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ medicine, location })
+                });
+
+                const result = await response.json();
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+
+                if (result.available) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>✅ Medicine Available!</strong><br>
+                        <strong>Medicine:</strong> ${result.medicine}<br>
+                        <strong>City:</strong> ${result.city.name}, ${result.city.state}<br>
+                        <strong>Delivery Time:</strong> ${result.delivery_time}<br>
+                        <strong>Pharmacies:</strong> ${result.pharmacy_count}<br>
+                        <strong>Message:</strong> ${result.message}
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    let html = `
+                        <strong>❌ Medicine Not Available</strong><br>
+                        <strong>Medicine:</strong> ${result.medicine}<br>
+                        <strong>Message:</strong> ${result.message}
+                    `;
+                    
+                    if (result.city) {
+                        html += `<br><strong>City:</strong> ${result.city.name}, ${result.city.state}`;
+                        if (result.reason) {
+                            html += `<br><strong>Reason:</strong> ${result.reason}`;
+                        }
+                    }
+                    
+                    resultDiv.innerHTML = html;
+                }
+            } catch (error) {
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+            }
+        }
+
+        async function loadAllCities() {
+            try {
+                const response = await fetch('/api/cities');
+                const cities = await response.json();
+                
+                const citiesDiv = document.getElementById('citiesList');
+                citiesDiv.style.display = 'grid';
+                
+                let citiesHtml = '';
+                cities.forEach(city => {
+                    const statusClass = city.medicine_available ? 'available' : 'not-available';
+                    const statusText = city.medicine_available ? 'Available' : 'Not Available';
+                    const statusClassCss = city.medicine_available ? 'available-status' : 'not-available-status';
+                    
+                    citiesHtml += `
+                        <div class="city-card ${statusClass}">
+                            <div class="city-name">${city.name}</div>
+                            <div class="city-state">${city.state}</div>
+                            <div class="availability-status ${statusClassCss}">${statusText}</div>
+                            ${city.medicine_available ? 
+                                `<div style="margin-top: 5px; font-size: 0.8em;">
+                                    ⏰ ${city.delivery_time} | 🏥 ${city.pharmacy_count} pharmacies
+                                </div>` : 
+                                `<div style="margin-top: 5px; font-size: 0.8em; color: #dc3545;">
+                                    📝 ${city.reason || 'Not available'}
+                                </div>`
+                            }
+                        </div>
+                    `;
+                });
+                
+                citiesDiv.innerHTML = citiesHtml;
+            } catch (error) {
+                document.getElementById('citiesList').innerHTML = 
+                    `<div style="color: red;">Error loading cities: ${error.message}</div>`;
+            }
+        }
+
+        function testRandomCities() {
+            const availableCities = ['Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Kolkata', 'Hyderabad', 'Pune', 'Ahmedabad', 'Jaipur', 'Surat'];
+            const unavailableCities = ['Meerut', 'Rajkot', 'Kalyan-Dombivali', 'Vasai-Virar', 'Varanasi', 'Srinagar', 'Aurangabad'];
+            
+            const allCities = [...availableCities, ...unavailableCities];
+            const randomCity = allCities[Math.floor(Math.random() * allCities.length)];
+            
+            document.getElementById('testLocation').value = randomCity;
+            testAvailability();
+        }
+
+        function clearResults() {
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('citiesList').style.display = 'none';
+        }
+
+        // Load cities on page load
+        window.onload = function() {
+            loadAllCities();
+        };
+    </script>
+</body>
+</html>
+

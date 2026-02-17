@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescription Scanner - Medicine Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 500px;
+            margin: 20px auto;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            background: #000;
+        }
+        #camera {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            pointer-events: none;
+        }
+        .scan-area {
+            flex: 1;
+            border: 2px dashed rgba(255, 255, 255, 0.8);
+            margin: 10px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .scan-area::before {
+            content: 'Position prescription here';
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            pointer-events: auto;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+        }
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+        .btn-outline {
+            background-color: white;
+            border: 1px solid #d1d5db;
+            color: #4b5563;
+        }
+        .btn-outline:hover {
+            background-color: #f9fafb;
+        }
+        #scannedImage {
+            max-width: 100%;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-4">
+        <!-- Header with Back Button -->
+        <div class="flex items-center mb-6">
+            <a href="category.html" class="text-blue-600 hover:text-blue-800 flex items-center back-button">
+                <i data-lucide="arrow-left" class="w-5 h-5 mr-2"></i>
+                Back to Home
+            </a>
+        </div>
+
+        <main class="mt-4">
+            <!-- Camera Section -->
+            <section id="cameraSection" class="mb-8">
+                <div class="camera-container">
+                    <video id="camera" autoplay playsinline></video>
+                    <div class="camera-overlay">
+                        <div class="text-white text-center">
+                            <p id="cameraStatus" class="text-sm bg-black bg-opacity-50 inline-block px-2 py-1 rounded">
+                                Initializing camera...
+                            </p>
+                        </div>
+                        <div class="scan-area">
+                            <span class="text-white text-opacity-70">Position prescription here</span>
+                        </div>
+                        <div class="controls">
+                            <button id="captureBtn" class="btn btn-primary" disabled>
+                                <i data-lucide="camera" class="w-5 h-5 mr-2"></i>
+                                Capture
+                            </button>
+                            <button id="uploadBtn" class="btn btn-outline">
+                                <i data-lucide="upload" class="w-5 h-5 mr-2"></i>
+                                Upload
+                            </button>
+                            <input type="file" id="fileInput" accept="image/*" class="hidden">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section (initially hidden) -->
+            <section id="resultsSection" class="hidden">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Scanned Prescription</h2>
+                    <div class="mb-6">
+                        <img id="scannedImage" alt="Scanned prescription" class="mb-4">
+                        <div id="medicineResults" class="space-y-4"></div>
+                    </div>
+                    <div class="flex justify-between">
+                        <button id="rescanBtn" class="btn btn-outline">
+                            <i data-lucide="refresh-cw" class="w-4 h-4 mr-2"></i>
+                            Rescan
+                        </button>
+                       <button id="orderNowBtn" class="order-button">
+    <i data-lucide="shopping-bag" class="w-4 h-4 mr-2"></i>
+    Order Now
+</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // DOM Elements
+        const camera = document.getElementById('camera');
+        const captureBtn = document.getElementById('captureBtn');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const fileInput = document.getElementById('fileInput');
+        const rescanBtn = document.getElementById('rescanBtn');
+        const proceedToOrder = document.getElementById('proceedToOrder');
+        const cameraSection = document.getElementById('cameraSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const scannedImage = document.getElementById('scannedImage');
+        const medicineResults = document.getElementById('medicineResults');
+        const cameraStatus = document.getElementById('cameraStatus');
+
+        let stream = null;
+
+        // Initialize camera
+        async function startCamera() {
+            try {
+                // Stop any existing stream
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+                
+                // Request camera access
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'environment',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false 
+                });
+                
+                // Set video source
+                camera.srcObject = stream;
+                cameraStatus.textContent = 'Camera Ready';
+                captureBtn.disabled = false;
+                
+                // Play the video
+                return camera.play().catch(err => {
+                    console.error('Error playing video:', err);
+                    throw err;
+                });
+            } catch (err) {
+                console.error('Error accessing camera:', err);
+                cameraStatus.textContent = 'Camera access denied. Please allow camera access to scan prescriptions.';
+                captureBtn.disabled = true;
+                throw err;
+            }
+        }
+
+        // Capture image from camera
+        async function captureImage() {
+            try {
+                // Pause the video
+                camera.pause();
+                
+                // Create canvas to capture image
+                const canvas = document.createElement('canvas');
+                canvas.width = camera.videoWidth;
+                canvas.height = camera.videoHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(camera, 0, 0, canvas.width, canvas.height);
+                
+                // Stop camera
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                
+                // Process the captured image
+                const imageDataUrl = canvas.toDataURL('image/jpeg');
+                processImage(imageDataUrl);
+            } catch (error) {
+                console.error('Error capturing image:', error);
+                alert('Error capturing image. Please try again.');
+                resetToCamera();
+            }
+        }
+
+        // Handle file upload
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // Check if file is an image
+                if (!file.type.match('image.*')) {
+                    alert('Please select an image file (JPEG, PNG, etc.)');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    processImage(e.target.result);
+                };
+                reader.onerror = function(error) {
+                    console.error('Error reading file:', error);
+                    alert('Error reading file. Please try another image.');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Process the image
+        function processImage(imageData) {
+            try {
+                // Show the captured/uploaded image
+                scannedImage.src = imageData;
+                showResults();
+                
+                // Show loading state
+                medicineResults.innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
+                        <p class="mt-4 text-gray-600">Scanning prescription...</p>
+                    </div>`;
+                
+                // Simulate OCR processing with a slight delay
+                setTimeout(() => {
+                    // Common medicine names
+                    const medicineNames = [
+                        'Amoxicillin', 'Paracetamol', 'Ibuprofen', 'Azithromycin', 'Cetirizine',
+                        'Omeprazole', 'Metformin', 'Amlodipine', 'Losartan', 'Atorvastatin',
+                        'Ciprofloxacin', 'Doxycycline', 'Levothyroxine', 'Metoprolol', 'Sertraline',
+                        'Simvastatin', 'Lisinopril', 'Metronidazole', 'Cephalexin', 'Tramadol'
+                    ];
+                    
+                    // Generate random medicines (1-5 medicines)
+                    const numMedicines = Math.floor(Math.random() * 5) + 1;
+                    const mockMedicines = [];
+                    const usedIndices = new Set();
+                    
+                    // Ensure we have a good mix of Before Food and After Food
+                    const timingOptions = ['Before Food', 'After Food'];
+                    
+                    while (mockMedicines.length < numMedicines) {
+                        const randomIndex = Math.floor(Math.random() * medicineNames.length);
+                        
+                        // Ensure unique medicines
+                        if (usedIndices.has(randomIndex)) continue;
+                        usedIndices.add(randomIndex);
+                        
+                        const name = medicineNames[randomIndex];
+                        const dosage = `${Math.ceil(Math.random() * 10) * 50}mg`;
+                        
+                        // Generate random frequency (1-3 times per day)
+                        const frequencyCount = Math.floor(Math.random() * 3) + 1;
+                        const times = ['Morning', 'Afternoon', 'Night'];
+                        
+                        // Select random times
+                        const selectedTimes = [];
+                        const availableTimes = [...times];
+                        for (let j = 0; j < Math.min(frequencyCount, availableTimes.length); j++) {
+                            const randomTimeIndex = Math.floor(Math.random() * availableTimes.length);
+                            selectedTimes.push(availableTimes.splice(randomTimeIndex, 1)[0]);
+                        }
+                        
+                        // Alternate between Before Food and After Food for each medicine
+                        const timing = timingOptions[mockMedicines.length % 2];
+                        
+                        mockMedicines.push({ 
+                            name, 
+                            dosage, 
+                            frequency: selectedTimes.join(', '),
+                            timing,
+                            duration: `${Math.ceil(Math.random() * 7) + 3} days`
+                        });
+                    }
+                    
+                    displayMedicineResults(mockMedicines);
+                }, 1500);
+            } catch (error) {
+                console.error('Error processing image:', error);
+                medicineResults.innerHTML = `
+                    <div class="text-red-500 text-center p-4">
+                        Error processing image. Please try again.
+                        <p class="text-sm text-gray-500 mt-2">${error.message}</p>
+                    </div>`;
+            }
+        }
+
+        // Show results section
+        function showResults() {
+            cameraSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+            window.scrollTo(0, 0);
+            // Refresh Lucide icons after showing the results section
+            lucide.createIcons();
+        }
+
+        // Display medicine results
+        function displayMedicineResults(medicines) {
+            medicineResults.innerHTML = '';
+            
+            if (!medicines || medicines.length === 0) {
+                medicineResults.innerHTML = `
+                    <div class="text-center py-4 text-gray-500">
+                        No medicines detected. Please try again with a clearer image.
+                    </div>`;
+                return;
+            }
+            
+            // Create table container
+            const table = document.createElement('div');
+            table.className = 'bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200';
+            
+            // Create table header
+            const header = document.createElement('div');
+            header.className = 'bg-blue-50 grid grid-cols-12 gap-1 p-3 font-medium text-gray-700 text-sm';
+            header.innerHTML = `
+                <div class="col-span-4 font-semibold">Medicine</div>
+                <div class="col-span-2 text-center font-semibold">Dosage</div>
+                <div class="col-span-3 text-center font-semibold">Frequency</div>
+                <div class="col-span-3 text-right font-semibold">Timing</div>
+            `;
+            table.appendChild(header);
+            
+            // Add medicine rows
+            medicines.forEach((med, index) => {
+                const row = document.createElement('div');
+                row.className = `grid grid-cols-12 gap-1 p-3 items-center ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`;
+                
+                // Format timing with appropriate icon and color
+                const timingClass = med.timing === 'Before Food' ? 
+                    'text-green-600 bg-green-50' : 
+                    'text-purple-600 bg-purple-50';
+                
+                row.innerHTML = `
+                    <div class="col-span-4 font-medium text-gray-800">${med.name || 'N/A'}</div>
+                    <div class="col-span-2 text-center text-blue-600 font-medium">${med.dosage || 'N/A'}</div>
+                    <div class="col-span-3 text-center">
+                        <div class="inline-flex items-center space-x-1">
+                            <i data-lucide="clock" class="w-4 h-4 text-gray-400"></i>
+                            <span>${med.frequency || 'N/A'}</span>
+                        </div>
+                    </div>
+                    <div class="col-span-3">
+                        <div class="flex justify-end">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${timingClass}">
+                                ${med.timing === 'Before Food' ? 
+                                    '<i data-lucide="sunrise" class="w-3 h-3 mr-1"></i>' : 
+                                    '<i data-lucide="moon" class="w-3 h-3 mr-1"></i>'}
+                                ${med.timing || 'N/A'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+                table.appendChild(row);
+            });
+            
+            // Add table to results
+            medicineResults.appendChild(table);
+            
+            // Add total count and duration
+            const totalElement = document.createElement('div');
+            totalElement.className = 'mt-4 flex justify-between items-center text-sm text-gray-600';
+            totalElement.innerHTML = `
+                <div class="text-left">
+                    <span class="font-medium">${medicines.length}</span> medicine${medicines.length !== 1 ? 's' : ''} detected
+                </div>
+                <div class="text-right">
+                    <i data-lucide="calendar" class="w-4 h-4 inline-block mr-1"></i>
+                    <span>Duration: ${medicines[0].duration} (varies by medicine)</span>
+                </div>
+            `;
+            medicineResults.appendChild(totalElement);
+            
+            // Add note about timing
+            const noteElement = document.createElement('div');
+            noteElement.className = 'mt-2 text-xs text-gray-500 text-right';
+            noteElement.innerHTML = `
+                <i data-lucide="info" class="w-3 h-3 inline-block mr-1"></i>
+                Timing indicates when to take the medicine relative to meals
+            `;
+            medicineResults.appendChild(noteElement);
+            
+            // Refresh Lucide icons after updating the DOM
+            lucide.createIcons();
+        }
+
+        // Reset to camera view
+        function resetToCamera() {
+            // Clear previous results
+            medicineResults.innerHTML = '';
+            fileInput.value = '';
+            
+            // Show camera section and hide results
+            cameraSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            
+            // Restart the camera
+            startCamera().catch(err => {
+                console.error('Error restarting camera:', err);
+                cameraStatus.textContent = 'Failed to start camera. Please refresh the page and allow camera access.';
+            });
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize Lucide icons
+            lucide.createIcons();
+            
+            // Initialize camera
+            startCamera().catch(console.error);
+            
+            // Capture button
+            captureBtn.addEventListener('click', captureImage);
+            
+            // Upload button
+            uploadBtn.addEventListener('click', () => {
+                // Stop the camera when uploading
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                fileInput.click();
+            });
+            
+            // File input change
+            fileInput.addEventListener('change', handleFileUpload);
+            
+            // Rescan button
+            rescanBtn.addEventListener('click', resetToCamera);
+            
+            // Proceed to order button
+            proceedToOrder.addEventListener('click', () => {
+                // In a real app, you might want to save the scanned data here
+                console.log('Proceeding to order...');
+                // window.location.href = 'order.html';
+            });
+
+            // Back button functionality
+            const backButton = document.querySelector('.back-button');
+            if (backButton) {
+                backButton.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.location.href = 'category.html';
+                });
+            }
+        });
+
+        // Handle page visibility changes
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && !stream) {
+                // Restart camera if it's not active and the page becomes visible again
+                resetToCamera();
+            }
+        });
+    </script>
+    <!-- In the HTML, add an ID to the button -->
+
+<!-- Add this script at the end of the body -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Existing code...
+
+        // Add click event listener for Order Now button
+        const orderNowBtn = document.getElementById('orderNowBtn');
+        if (orderNowBtn) {
+            orderNowBtn.addEventListener('click', function() {
+                window.location.href = 'order.html';
+            });
+        }
+
+        // Rest of your existing JavaScript...
+    });
+</script>
+</body>
+</html>

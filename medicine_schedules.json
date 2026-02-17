@@ -1,0 +1,301 @@
+{
+  "users": {
+    "1": {
+      "userId": 1,
+      "username": "John Doe",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "John Doe",
+          "medicine": "Paracetamol 500mg",
+          "deliveryDate": "2024-01-15",
+          "frequency": "Daily",
+          "duration": 7,
+          "createdAt": "2024-01-10T10:30:00.000Z",
+          "status": "active",
+          "notes": "Take with food"
+        }
+      ],
+      "nextScheduleId": 2
+    },
+    "2": {
+      "userId": 2,
+      "username": "Jane Smith",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "Jane Smith",
+          "medicine": "Amoxicillin 250mg",
+          "deliveryDate": "2024-01-20",
+          "frequency": "Twice Daily",
+          "duration": 10,
+          "createdAt": "2024-01-12T14:15:00.000Z",
+          "status": "active",
+          "notes": "Complete full course"
+        }
+      ],
+      "nextScheduleId": 2
+    },
+    "3": {
+      "userId": 3,
+      "username": "vidya",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "vidya",
+          "medicine": "Amoxicillin",
+          "deliveryDate": "2025-12-14",
+          "frequency": "Three Times Daily",
+          "duration": 234,
+          "createdAt": "2025-12-14T13:40:09.038Z",
+          "status": "active",
+          "notes": ""
+        },
+        {
+          "id": 2,
+          "patientName": "vidya",
+          "medicine": "Aspirin",
+          "deliveryDate": "2026-01-07",
+          "frequency": "As Needed",
+          "duration": 456,
+          "createdAt": "2026-01-07T07:26:57.917Z",
+          "status": "active",
+          "notes": ""
+        },
+        {
+          "id": 3,
+          "patientName": "vidya",
+          "medicine": "Amoxicillin",
+          "deliveryDate": "2026-02-03",
+          "frequency": "Twice Daily",
+          "duration": 344,
+          "createdAt": "2026-02-03T14:29:19.953Z",
+          "status": "active",
+          "notes": ""
+        }
+      ],
+      "nextScheduleId": 4
+    },
+    "15": {
+      "userId": 15,
+      "username": "thrisha",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "thrisha",
+          "medicine": "Metformin",
+          "deliveryDate": "2025-11-01",
+          "frequency": "As Needed",
+          "duration": 600,
+          "createdAt": "2025-10-25T03:22:34.369Z",
+          "status": "active",
+          "notes": ""
+        },
+        {
+          "id": 2,
+          "patientName": "uu",
+          "medicine": "Amoxicillin",
+          "deliveryDate": "2025-10-25",
+          "frequency": "Three Times Daily",
+          "duration": 80,
+          "createdAt": "2025-10-25T16:01:39.275Z",
+          "status": "active",
+          "notes": ""
+        }
+      ],
+      "nextScheduleId": 3
+    },
+    "16": {
+      "userId": 16,
+      "username": "sv",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "sv",
+          "medicine": "dolo",
+          "deliveryDate": "2025-08-28",
+          "frequency": "Twice Daily",
+          "duration": 600,
+          "createdAt": "2025-10-23T15:10:35.344Z",
+          "status": "active",
+          "notes": ""
+        }
+      ],
+      "nextScheduleId": 2
+    },
+    "17": {
+      "userId": 17,
+      "username": "maha",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "maha",
+          "medicine": "Metformin",
+          "deliveryDate": "2025-10-23",
+          "frequency": "Three Times Daily",
+          "duration": 60,
+          "createdAt": "2025-10-23T15:47:48.833Z",
+          "status": "active",
+          "notes": ""
+        }
+      ],
+      "nextScheduleId": 2
+    },
+    "18": {
+      "userId": 18,
+      "username": "sathish",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "sathish",
+          "medicine": "Amoxicillin",
+          "deliveryDate": "2025-10-23",
+          "frequency": "Three Times Daily",
+          "duration": 56,
+          "createdAt": "2025-10-23T16:05:55.169Z",
+          "status": "active",
+          "notes": ""
+        }
+      ],
+      "nextScheduleId": 2
+    },
+    "19": {
+      "userId": 19,
+      "username": "dq",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "dq",
+          "medicine": "Paracetamol",
+          "deliveryDate": "2025-10-23",
+          "frequency": "Twice Daily",
+          "duration": 499,
+          "createdAt": "2025-10-23T16:25:32.270Z",
+          "status": "active",
+          "notes": ""
+        },
+        {
+          "id": 2,
+          "patientName": "dq",
+          "medicine": "Paracetamol",
+          "deliveryDate": "2025-10-23",
+          "frequency": "Three Times Daily",
+          "duration": 45,
+          "createdAt": "2025-10-23T16:27:54.839Z",
+          "status": "active",
+          "notes": ""
+        }
+      ],
+      "nextScheduleId": 3
+    },
+    "20": {
+      "userId": 20,
+      "username": "sri",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "sri",
+          "medicine": "Metformin",
+          "deliveryDate": "2025-11-08",
+          "frequency": "Three Times Daily",
+          "duration": 500,
+          "createdAt": "2025-10-24T05:11:12.090Z",
+          "status": "active",
+          "notes": ""
+        }
+      ],
+      "nextScheduleId": 2
+    },
+    "21": {
+      "userId": 21,
+      "username": "madhu",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "madhu",
+          "medicine": "Paracetamol",
+          "deliveryDate": "2025-10-25",
+          "frequency": "Monthly",
+          "duration": 499,
+          "createdAt": "2025-10-25T03:08:23.047Z",
+          "status": "active",
+          "notes": ""
+        }
+      ],
+      "nextScheduleId": 2
+    },
+    "22": {
+      "userId": 22,
+      "username": "gopi",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "gopi",
+          "medicine": "Aspirin",
+          "deliveryDate": "2025-10-28",
+          "frequency": "Three Times Daily",
+          "duration": 500,
+          "createdAt": "2025-10-28T13:30:27.935Z",
+          "status": "active",
+          "notes": ""
+        }
+      ],
+      "nextScheduleId": 2
+    },
+    "24": {
+      "userId": 24,
+      "username": "meena",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "meena",
+          "medicine": "Omeprazole",
+          "deliveryDate": "2025-10-31",
+          "frequency": "Twice Daily",
+          "duration": 566,
+          "createdAt": "2025-10-31T13:57:37.121Z",
+          "status": "active",
+          "notes": ""
+        }
+      ],
+      "nextScheduleId": 2
+    },
+    "26": {
+      "userId": 26,
+      "username": "priya",
+      "schedules": [
+        {
+          "id": 1,
+          "patientName": "priya",
+          "medicine": "Metformin",
+          "deliveryDate": "2025-11-01",
+          "frequency": "Twice Daily",
+          "duration": 365,
+          "createdAt": "2025-11-07T08:13:10.231Z",
+          "status": "active",
+          "notes": ""
+        }
+      ],
+      "nextScheduleId": 2
+    }
+  },
+  "globalNextId": 18,
+  "frequencyOptions": [
+    "Daily",
+    "Twice Daily",
+    "Three Times Daily",
+    "Weekly",
+    "Monthly",
+    "As Needed"
+  ],
+  "commonMedicines": [
+    "Paracetamol",
+    "Amoxicillin",
+    "Metformin",
+    "Aspirin",
+    "Ibuprofen",
+    "Omeprazole",
+    "Atorvastatin",
+    "Lisinopril"
+  ]
+}

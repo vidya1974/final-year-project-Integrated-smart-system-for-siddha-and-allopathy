@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test User Profiles</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .btn {
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            background: #e9ecef;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .profile-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            background: white;
+            margin-top: 15px;
+        }
+        .profile-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .profile-item:last-child {
+            border-bottom: none;
+        }
+        .user-id {
+            font-weight: bold;
+            color: #007BFF;
+            font-size: 1.1em;
+        }
+        .profile-data {
+            margin-top: 10px;
+        }
+        .profile-field {
+            margin: 5px 0;
+        }
+        .profile-field strong {
+            color: #495057;
+        }
+        .test-scenarios {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .scenario {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #007BFF;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Test User-Specific Profiles</h1>
+        
+        <div class="form-group">
+            <label for="userId">User ID:</label>
+            <input type="number" id="userId" placeholder="Enter user ID" value="1">
+        </div>
+        <div class="form-group">
+            <label for="name">Name:</label>
+            <input type="text" id="name" placeholder="Enter name" value="John Doe">
+        </div>
+        <div class="form-group">
+            <label for="disease">Disease:</label>
+            <input type="text" id="disease" placeholder="Enter disease" value="Diabetes">
+        </div>
+        <div class="form-group">
+            <label for="allergy">Allergy:</label>
+            <input type="text" id="allergy" placeholder="Enter allergy" value="Peanuts">
+        </div>
+        <div class="form-group">
+            <label for="blood_group">Blood Group:</label>
+            <input type="text" id="blood_group" placeholder="Enter blood group" value="O+">
+        </div>
+        
+        <button class="btn" onclick="loadProfile()">Load Profile</button>
+        <button class="btn btn-success" onclick="saveProfile()">Save Profile</button>
+        <button class="btn btn-warning" onclick="listAllProfiles()">List All Profiles</button>
+        <button class="btn" onclick="clearResults()">Clear Results</button>
+        
+        <div id="result" class="result" style="display: none;"></div>
+        <div id="profileList" class="profile-list" style="display: none;"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>📋 Test Scenarios</h2>
+        <div class="test-scenarios">
+            <div class="scenario">
+                <h3>👤 Load User Profile</h3>
+                <p>Enter a user ID and click "Load Profile" to see their medical profile data.</p>
+            </div>
+            <div class="scenario">
+                <h3>💾 Save User Profile</h3>
+                <p>Fill in profile details and click "Save Profile" to store user-specific data.</p>
+            </div>
+            <div class="scenario">
+                <h3>🔄 Multiple Users</h3>
+                <p>Test with different user IDs to see how each user has their own profile file.</p>
+            </div>
+            <div class="scenario">
+                <h3>📁 File Structure</h3>
+                <p>Each user gets their own JSON file: <code>user_profiles/user_X.json</code></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadProfile() {
+            const userId = document.getElementById('userId').value;
+            if (!userId) {
+                alert('Please enter a user ID');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/user-profile/${userId}`);
+                const data = await response.json();
+
+                // Populate form fields
+                document.getElementById('name').value = data.name || '';
+                document.getElementById('disease').value = data.disease || '';
+                document.getElementById('allergy').value = data.allergy || '';
+                document.getElementById('blood_group').value = data.blood_group || '';
+
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result success';
+                resultDiv.innerHTML = `
+                    <strong>✅ Profile loaded for User ${userId}</strong><br>
+                    <strong>Name:</strong> ${data.name || 'Not set'}<br>
+                    <strong>Disease:</strong> ${data.disease || 'Not set'}<br>
+                    <strong>Allergy:</strong> ${data.allergy || 'Not set'}<br>
+                    <strong>Blood Group:</strong> ${data.blood_group || 'Not set'}<br>
+                    <strong>Created:</strong> ${data.created_at ? new Date(data.created_at).toLocaleString() : 'Not set'}<br>
+                    <strong>Updated:</strong> ${data.updated_at ? new Date(data.updated_at).toLocaleString() : 'Not set'}
+                `;
+            } catch (error) {
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result warning';
+                resultDiv.innerHTML = `<strong>❌ Error loading profile:</strong> ${error.message}`;
+            }
+        }
+
+        async function saveProfile() {
+            const userId = document.getElementById('userId').value;
+            if (!userId) {
+                alert('Please enter a user ID');
+                return;
+            }
+
+            const profileData = {
+                name: document.getElementById('name').value,
+                disease: document.getElementById('disease').value,
+                allergy: document.getElementById('allergy').value,
+                blood_group: document.getElementById('blood_group').value
+            };
+
+            try {
+                const response = await fetch(`/api/user-profile/${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(profileData)
+                });
+
+                const result = await response.json();
+
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>✅ Profile saved successfully!</strong><br>
+                        <strong>User ID:</strong> ${result.profile.userId}<br>
+                        <strong>Name:</strong> ${result.profile.name}<br>
+                        <strong>Disease:</strong> ${result.profile.disease}<br>
+                        <strong>Allergy:</strong> ${result.profile.allergy}<br>
+                        <strong>Blood Group:</strong> ${result.profile.blood_group}<br>
+                        <strong>Updated:</strong> ${new Date(result.profile.updated_at).toLocaleString()}
+                    `;
+                } else {
+                    resultDiv.className = 'result warning';
+                    resultDiv.innerHTML = `<strong>❌ Error saving profile:</strong> ${result.message}`;
+                }
+            } catch (error) {
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result warning';
+                resultDiv.innerHTML = `<strong>❌ Error saving profile:</strong> ${error.message}`;
+            }
+        }
+
+        async function listAllProfiles() {
+            try {
+                // Get all users first
+                const usersResponse = await fetch('/api/login-data');
+                const usersData = await usersResponse.json();
+                
+                const profileListDiv = document.getElementById('profileList');
+                profileListDiv.style.display = 'block';
+                
+                if (usersData.users && usersData.users.length > 0) {
+                    let profilesHtml = '<strong>📊 All User Profiles:</strong><br><br>';
+                    
+                    for (const user of usersData.users) {
+                        try {
+                            const profileResponse = await fetch(`/api/user-profile/${user.id}`);
+                            const profileData = await profileResponse.json();
+                            
+                            profilesHtml += `
+                                <div class="profile-item">
+                                    <div class="user-id">User #${user.id} - ${user.username}</div>
+                                    <div class="profile-data">
+                                        <div class="profile-field"><strong>Name:</strong> ${profileData.name || 'Not set'}</div>
+                                        <div class="profile-field"><strong>Disease:</strong> ${profileData.disease || 'Not set'}</div>
+                                        <div class="profile-field"><strong>Allergy:</strong> ${profileData.allergy || 'Not set'}</div>
+                                        <div class="profile-field"><strong>Blood Group:</strong> ${profileData.blood_group || 'Not set'}</div>
+                                        <div class="profile-field"><strong>Last Updated:</strong> ${profileData.updated_at ? new Date(profileData.updated_at).toLocaleString() : 'Never'}</div>
+                                    </div>
+                                </div>
+                            `;
+                        } catch (error) {
+                            profilesHtml += `
+                                <div class="profile-item">
+                                    <div class="user-id">User #${user.id} - ${user.username}</div>
+                                    <div class="profile-data">
+                                        <div class="profile-field"><strong>Status:</strong> No profile data found</div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    }
+                    
+                    profileListDiv.innerHTML = profilesHtml;
+                } else {
+                    profileListDiv.innerHTML = '<strong>📭 No users found</strong>';
+                }
+                
+            } catch (error) {
+                const profileListDiv = document.getElementById('profileList');
+                profileListDiv.style.display = 'block';
+                profileListDiv.innerHTML = `<strong>❌ Error loading profiles:</strong> ${error.message}`;
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('profileList').style.display = 'none';
+        }
+
+        // Load profile on page load if user ID is provided
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const userId = urlParams.get('userId');
+            if (userId) {
+                document.getElementById('userId').value = userId;
+                loadProfile();
+            }
+        };
+    </script>
+</body>
+</html>

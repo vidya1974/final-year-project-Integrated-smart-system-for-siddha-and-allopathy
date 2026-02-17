@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Medicine Schedule</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #e3f2fd;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .form-box {
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      width: 400px;
+    }
+    h2 {
+      text-align: center;
+      color: #0d47a1;
+      margin-bottom: 20px;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 12px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background: #0d47a1;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #1565c0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-box">
+    <h2>Medicine Schedule</h2>
+
+    <label for="pname">Patient Name</label>
+    <input type="text" id="pname" placeholder="Enter patient name">
+
+    <label for="medicine">Medicine Name</label>
+    <input type="text" id="medicine" placeholder="Enter medicine name(s)">
+
+    <label for="date">Delivery Date</label>
+    <input type="date" id="date">
+
+    <label for="frequency">Frequency</label>
+    <select id="frequency">
+      <option value="">-- Select --</option>
+      <option>Daily</option>
+      <option>Weekly</option>
+      <option>Monthly</option>
+      <option>Yearly</option>
+    </select>
+
+    <label for="days">Duration (in days)</label>
+    <input type="number" id="days" placeholder="Example: 30">
+
+    <button onclick="submitForm()">Save Schedule</button>
+  </div>
+
+  <script>
+    // Get current user ID from localStorage or URL
+    function getCurrentUserId() {
+      // Try to get from localStorage first
+      const lastLogin = localStorage.getItem('lastLogin');
+      if (lastLogin) {
+        try {
+          const userData = JSON.parse(lastLogin);
+          return userData.id;
+        } catch (e) {
+          console.log('Error parsing user data from localStorage');
+        }
+      }
+      
+      // Try to get from URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const userIdFromUrl = urlParams.get('userId');
+      if (userIdFromUrl) {
+        return userIdFromUrl;
+      }
+      
+      // Default to 1 if no user ID found
+      return 1;
+    }
+
+    // Load common medicines and frequency options on page load
+    window.addEventListener('load', async function() {
+      try {
+        const currentUserId = getCurrentUserId();
+        console.log('Current user ID:', currentUserId);
+        
+        const response = await fetch(`/api/medicine-schedules?userId=${currentUserId}`);
+        const data = await response.json();
+        
+        // Populate frequency dropdown
+        const frequencySelect = document.getElementById('frequency');
+        if (data.frequencyOptions && data.frequencyOptions.length > 0) {
+          // Clear existing options except the first one
+          frequencySelect.innerHTML = '<option value="">-- Select --</option>';
+          
+          data.frequencyOptions.forEach(option => {
+            const optionElement = document.createElement('option');
+            optionElement.value = option;
+            optionElement.textContent = option;
+            frequencySelect.appendChild(optionElement);
+          });
+        }
+        
+        // Add medicine autocomplete
+        const medicineInput = document.getElementById('medicine');
+        if (data.commonMedicines && data.commonMedicines.length > 0) {
+          medicineInput.setAttribute('list', 'medicines-list');
+          
+          // Create datalist for autocomplete
+          let datalist = document.getElementById('medicines-list');
+          if (!datalist) {
+            datalist = document.createElement('datalist');
+            datalist.id = 'medicines-list';
+            document.body.appendChild(datalist);
+          }
+          
+          datalist.innerHTML = '';
+          data.commonMedicines.forEach(medicine => {
+            const option = document.createElement('option');
+            option.value = medicine;
+            datalist.appendChild(option);
+          });
+        }
+        
+      } catch (error) {
+        console.error('Error loading schedule data:', error);
+        // Continue with default behavior if API fails
+      }
+    });
+
+    async function submitForm() {
+      let name = document.getElementById("pname").value;
+      let medicine = document.getElementById("medicine").value;
+      let date = document.getElementById("date").value;
+      let freq = document.getElementById("frequency").value;
+      let days = document.getElementById("days").value;
+
+      if(name && medicine && date && freq && days){
+        try {
+          // Get current user ID
+          const currentUserId = getCurrentUserId();
+          console.log('Saving schedule for user ID:', currentUserId);
+          
+          // Save to JSON file via API
+          const response = await fetch('/api/medicine-schedules', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              patientName: name,
+              medicine: medicine,
+              deliveryDate: date,
+              frequency: freq,
+              duration: parseInt(days),
+              notes: "",
+              userId: currentUserId
+            })
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            alert("✅ Schedule Saved to Database!\n\nPatient: " + name + 
+                  "\nMedicine: " + medicine +
+                  "\nStart Date: " + date +
+                  "\nFrequency: " + freq +
+                  "\nDuration: " + days + " days\n\nSchedule ID: " + result.schedule.id +
+                  "\nUser ID: " + result.userId);
+
+            // Clear form
+            document.getElementById("pname").value = "";
+            document.getElementById("medicine").value = "";
+            document.getElementById("date").value = "";
+            document.getElementById("frequency").value = "";
+            document.getElementById("days").value = "";
+
+            // Redirect to order page after alert
+            setTimeout(() => {
+              window.location.href = "order.html";
+            }, 1000);
+
+          } else {
+            alert("❌ Error saving schedule: " + result.message);
+          }
+
+        } catch (error) {
+          console.error('Error saving schedule:', error);
+          alert("❌ Error saving schedule. Please try again.\n\nError: " + error.message);
+        }
+
+      } else {
+        alert("⚠️ Please fill all fields.");
+      }
+    }
+
+    // Add form validation
+    function validateForm() {
+      const name = document.getElementById("pname").value.trim();
+      const medicine = document.getElementById("medicine").value.trim();
+      const date = document.getElementById("date").value;
+      const freq = document.getElementById("frequency").value;
+      const days = document.getElementById("days").value;
+
+      if (!name) {
+        alert("⚠️ Please enter patient name.");
+        return false;
+      }
+      if (!medicine) {
+        alert("⚠️ Please enter medicine name.");
+        return false;
+      }
+      if (!date) {
+        alert("⚠️ Please select delivery date.");
+        return false;
+      }
+      if (!freq) {
+        alert("⚠️ Please select frequency.");
+        return false;
+      }
+      if (!days || parseInt(days) <= 0) {
+        alert("⚠️ Please enter valid duration (in days).");
+        return false;
+      }
+      return true;
+    }
+
+    // Update submitForm to include validation
+    const originalSubmitForm = submitForm;
+    submitForm = function() {
+      if (validateForm()) {
+        originalSubmitForm();
+      }
+    };
+  </script>
+
+</body>
+</html>

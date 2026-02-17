@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - My Medical Profile</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <div class="background">
+        <ul class="shapes">
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+        </ul>
+    </div>
+
+    <div class="login-container">
+        <h1>Login</h1>
+        <form onsubmit="redirectToCategory(event)">
+            <input type="text" placeholder="Username" required>
+            <input type="email" placeholder="Email Id" required>
+            <input type="number" placeholder="Phone no" required>
+            <input type="number" placeholder="Age" required>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+
+    <script>
+        function redirectToCategory(event) {
+            event.preventDefault(); // stop reload
+            
+            // Get form data
+            const formData = {
+                username: document.querySelector('input[placeholder="Username"]').value,
+                email: document.querySelector('input[placeholder="Email Id"]').value,
+                phone: document.querySelector('input[placeholder="Phone no"]').value,
+                age: document.querySelector('input[placeholder="Age"]').value
+            };
+            
+            // Store login data
+            storeLoginData(formData);
+            
+            // Go to category page with username parameter
+            window.location.href = "category.html?username=" + encodeURIComponent(formData.username);
+        }
+        
+        async function storeLoginData(userData) {
+            try {
+                // Store username in localStorage immediately for greeting
+                localStorage.setItem('currentUser', userData.username);
+                console.log('👤 Username stored for greeting:', userData.username);
+                
+                // Send data to backend API
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(userData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Store in localStorage as backup
+                    localStorage.setItem('lastLogin', JSON.stringify(result.user));
+                    
+                    console.log('Login data stored:', result.user);
+                    
+                    // Show different messages for new vs existing users
+                    if (result.isNewUser) {
+                        alert(`🎉 Welcome ${result.user.username}! Your new account has been created with ID: ${result.userId}`);
+                    } else {
+                        alert(`👋 Welcome back ${result.user.username}! You're logged in with your existing ID: ${result.userId}`);
+                    }
+                } else {
+                    throw new Error(result.message);
+                }
+                
+            } catch (error) {
+                console.error('Error storing login data:', error);
+                // Fallback: store in localStorage
+                const fallbackData = {
+                    id: Date.now(), // Use timestamp as ID
+                    ...userData,
+                    loginTime: new Date().toISOString(),
+                    timestamp: Date.now()
+                };
+                localStorage.setItem('lastLogin', JSON.stringify(fallbackData));
+                alert(`✅ Login successful! Your ID is: ${fallbackData.id} (stored locally)`);
+            }
+        }
+    </script>
+</body>
+</html>

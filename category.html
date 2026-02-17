@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Medicines - Medicine Tracker</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>
+  .allergy-warning {
+    display: none;
+    background-color: #fff3cd;
+    color: #856404;
+    padding: 10px;
+    border-radius: 5px;
+    margin: 10px 0;
+    border: 1px solid #ffeeba;
+    font-size: 14px;
+    position: relative;
+    z-index: 10;
+  }
+  
+  .allergy-warning.show, .allergy-safe.show {
+    display: block;
+  }
+  
+  .warning-icon {
+    color: #ffc107;
+    margin-right: 5px;
+  }
+  
+  .allergy-safe {
+    display: none;
+    background-color: #d4edda;
+    color: #155724;
+    padding: 10px;
+    border-radius: 5px;
+    margin: 10px 0;
+    border: 1px solid #c3e6cb;
+    font-size: 14px;
+  }
+  
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #007BFF;
+    margin: 0;
+    padding-bottom: 80px;
+    color: white;
+    text-align: center;
+  }
+
+  header {
+    background-color: #004a99;
+    padding: 18px;
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .greeting {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    padding: 15px;
+    margin: 0;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    animation: slideDown 0.5s ease-out;
+  }
+
+  @keyframes slideDown {
+    from {
+      transform: translateY(-20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .username {
+    color: #fff;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .search-bar {
+    padding: 15px;
+    background: linear-gradient(to right, #ffffff, #e9e9e9);
+  }
+
+  .search-bar input {
+    width: 90%;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    outline: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    transition: 0.3s;
+  }
+
+  .search-bar input:focus {
+    border-color: #007BFF;
+    box-shadow: 0 0 8px rgba(0,123,255,0.6);
+  }
+
+  /* 💊 Medicine Cards */
+  .categories {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr); /* ✅ exactly 5 products per row */
+    gap: 25px;
+    padding: 30px;
+  }
+
+  .category {
+    background-color: white;
+    color: black;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0px 6px 14px rgba(0, 0, 0, 0.25);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 4px solid #f0f0f0;
+  }
+
+  .category:hover {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.35);
+    border-color: #007BFF;
+  }
+
+  .category img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    border-bottom: 3px solid #007BFF;
+    transition: transform 0.4s ease;
+  }
+
+  .category:hover img {
+    transform: scale(1.08);
+  }
+
+  .category h3 {
+    margin: 12px 0 6px;
+    font-size: 18px;
+    color: #004a99;
+  }
+
+  .category p {
+    font-size: 14px;
+    color: #333;
+    margin: 0 10px 12px;
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+
+  .category button {
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.3s;
+  }
+
+  .category button:hover {
+    background-color: #004a99;
+    transform: scale(1.05);
+  }
+
+  .wishlist-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #888;
+    cursor: pointer;
+    transition: color 0.3s, transform 0.3s;
+  }
+
+  .wishlist-btn.active, .wishlist-btn:hover {
+    color: #d32f2f;
+    transform: scale(1.3);
+  }
+
+  /* 📱 Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: #ffffff;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    border-top: 2px solid #ccc;
+    z-index: 100;
+    box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .bottom-nav a {
+    text-decoration: none;
+    color: #666;
+    font-size: 13px;
+    text-align: center;
+    flex: 1;
+    transition: color 0.3s;
+  }
+
+  .bottom-nav a.active {
+    color: #d32f2f;
+    font-weight: bold;
+  }
+
+  .bottom-nav i {
+    font-size: 22px;
+    display: block;
+    margin-bottom: 4px;
+  }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<header>Shop Medicines</header>
+
+<!-- 👋 Personalized Greeting -->
+<div class="greeting" id="greeting" style="display: none;">
+  Hello <span class="username" id="username">User</span>! 👋 Welcome to our Medicine Store
+</div>
+
+<!-- 🔎 Search Bar -->
+<div class="header-container">
+  <a href="prescription.html" class="prescription-icon" title="Prescription Scanner">
+    <span style="font-size: 28px;">📝</span>
+  </a>
+  <div class="search-container">
+    <div class="search-bar">
+      <input type="text" id="searchInput" onkeyup="searchMedicines()" placeholder="🔍 Search for medicines..." class="search-input">
+    </div>
+  </div>
+  <!-- Siddha Medicine Button -->
+  <div class="siddha-btn-container" style="text-align: center; margin: 15px 0;">
+    <a href="siddha.html" class="siddha-btn" style="display: inline-block; background-color: #4CAF50; color: white; padding: 10px 25px; border-radius: 25px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;">
+      <i class="fa-solid fa-leaf" style="margin-right: 8px;"></i>Siddha Medicine
+    </a>
+  </div>
+</div>
+
+<style>
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin: 15px 0;
+  padding: 0 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.search-container {
+  flex: 1;
+  max-width: 800px;
+}
+
+.search-bar {
+  width: 100%;
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  padding: 15px 20px;
+  font-size: 16px;
+  border: 2px solid #007BFF;
+  border-radius: 30px;
+  outline: none;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  border-color: #0056b3;
+  box-shadow: 0 2px 15px rgba(0,123,255,0.3);
+}
+
+.prescription-icon {
+  background: #fff;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.prescription-icon:hover {
+  transform: scale(1.1);
+  background: #f0f8ff;
+}
+
+@media (max-width: 768px) {
+  .header-container {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .search-container {
+    width: 100%;
+  }
+  
+  .prescription-icon {
+    margin-bottom: 10px;
+  }
+}
+</style>
+
+<!-- 🩺 Product List -->
+<section class="categories" id="medicineList">
+
+  <!-- ✅ Example Medicine (repeat for all 50) -->
+  <!-- Medicine 1 -->
+<div class="category">
+  <img src="https://www.polskaapteczka.com/cdn/shop/files/paracetamol-biofarm-500mg-20-tablets_1.webp?v=1724089730&width=1946">
+  <h3>Paracetamol 500mg</h3>
+  <p>For fever and mild pain relief.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 2 -->
+<div class="category">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxL-ADOp71hjH7scrrzvx0TxgZi4vB_aX2FA&s">
+  <h3>Ibuprofen 400mg</h3>
+  <p>Pain reliever and anti-inflammatory.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 3 -->
+<div class="category">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDdCgYtEFzxJAdg8QSV7yadkyw_kdUa6PLrA&s">
+  <h3>Aspirin 325mg</h3>
+  <p>Helps reduce pain, fever, and inflammation.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 4 -->
+<div class="category">
+  <img src="https://img500.exportersindia.com/product_images/bc-500/2024/3/13113667/amoxicillin-tablet-1711533709-7357134.jpg">
+  <h3>Amoxicillin 500mg</h3>
+  <p>Antibiotic for bacterial infections.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 5 -->
+<div class="category">
+  <img src="https://www.krishlarpharma.com/wp-content/uploads/2019/12/KRITHRO-250-tablet.jpg">
+  <h3>Azithromycin 250mg</h3>
+  <p>Antibiotic used for chest and throat infections.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 6 -->
+<div class="category">
+  <img src="https://thehealthpharmacy.co.uk/wp-content/uploads/2024/02/cetirizine-600x600.jpg">
+  <h3>Cetirizine 10mg</h3>
+  <p>Relieves allergy symptoms like sneezing and itching.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 7 -->
+<div class="category">
+  <img src="https://www.qndqdermacare.com/public/storage/Products/1727246889-LTIVES-10.jpg">
+  <h3>Loratadine 10mg</h3>
+  <p>Non-drowsy antihistamine for hay fever and allergies.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 8 -->
+<div class="category">
+  <img src="https://www.doctrislifesciences.com/wp-content/uploads/2024/01/DSC00181.png">
+  <h3>Dolo-650</h3>
+  <p>Popular medicine for fever and mild pain.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 9 -->
+<div class="category">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8-XwJGsS1pTYzHF5Y773eLkvS1v04Zk_8og&s">
+  <h3>Metformin 500mg</h3>
+  <p>Helps control blood sugar levels in diabetes.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 10 -->
+<div class="category">
+  <img src="https://5.imimg.com/data5/SELLER/Default/2021/7/SQ/GC/PT/88792944/atorvastatin-20-mg-500x500.jpg">
+  <h3>Atorvastatin 20mg</h3>
+  <p>Lowers bad cholesterol and improves heart health.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 11 -->
+<div class="category">
+  <img src="https://5.imimg.com/data5/SELLER/Default/2025/5/514374998/NH/MH/WR/3773531/omeprazole-capsule-ip-500x500.jpg">
+  <h3>Omeprazole 20mg</h3>
+  <p>Reduces acidity and helps in ulcer treatment.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 12 -->
+<div class="category">
+  <img src="https://mcareexports.com/wp-content/uploads/2021/07/Paphzole-40mg-tab-Prector-life-sciences.jpg">
+  <h3>Pantoprazole 40mg</h3>
+  <p>Treats acid reflux and stomach-related issues.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 13 -->
+<div class="category">
+  <img src="https://cdn.sanity.io/images/zbeduy22/production/689996b81b017b69738bc90ea0207bf5bf2eb493-600x600.jpg?w=560&h=560&fit=clip">
+  <h3>Ranitidine 150mg</h3>
+  <p>Helps reduce stomach acid and heartburn.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 14 -->
+<div class="category">
+  <img src="https://nestoronline.in/product_image/images/CHANGE/Screenshot%202022-08-01%20124605.png">
+  <h3>Losartan 50mg</h3>
+  <p>Controls high blood pressure and protects kidneys.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 15 -->
+<div class="category">
+  <img src="https://5.imimg.com/data5/SELLER/Default/2023/7/326770036/BL/UA/BR/135658020/amlodipine-tablets-ip-5-mg.jpg">
+  <h3>Amlodipine 5mg</h3>
+  <p>Treats high blood pressure and chest pain.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+  </div>
+  <!-- Medicine 16 -->
+<div class="category">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvMxlK2vj_PQYOUNXxyb8HT9FsnuqqIvENvw&s">
+  <h3>Metoprolol 50mg</h3>
+  <p>Used for high blood pressure and heart conditions.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 17 -->
+<div class="category">
+  <img src="https://5.imimg.com/data5/SELLER/Default/2024/7/438157297/YA/TY/SH/223140732/insuline-gargline-injection.jpeg">
+  <h3>Insulin Injection</h3>
+  <p>Controls blood sugar levels in diabetes.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 18 -->
+<div class="category">
+  <img src="https://www.careformulationlabs.com/uploaded_files/hydrochlorothiazide-25-tab.jpg">
+  <h3>Hydrochlorothiazide 25mg</h3>
+  <p>Diuretic used for high blood pressure.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 19 -->
+<div class="category">
+  <img src="https://johnleeindia.com/wp-content/uploads/2023/01/Lasifru-40-scaled.jpg">
+  <h3>Furosemide 40mg</h3>
+  <p>Helps remove excess fluid in heart/kidney diseases.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 20 -->
+<div class="category">
+  <img src="https://ecommerce.genericartmedicine.com/images/products/product-photo-5929522024175209.jpg">
+  <h3>Clopidogrel 75mg</h3>
+  <p>Prevents blood clots after heart attack or stroke.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 21 -->
+<div class="category">
+  <img src="https://www.careformulationlabs.com/uploaded_files/warfarin-5.png">
+  <h3>Warfarin 5mg</h3>
+  <p>Blood thinner to prevent clot formation.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 22 -->
+<div class="category">
+  <img src="https://www.criticinecare.com/wp-content/uploads/2021/11/Critihep_5000I.U.jpg">
+  <h3>Heparin Injection</h3>
+  <p>Used to prevent and treat blood clots.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 23 -->
+<div class="category">
+  <img src="https://images.apollo247.in/pub/media/catalog/product/O/M/OMN0001_1_1.jpg?tr=q-80,f-webp,w-400,dpr-3,c-at_max%20400w">
+  <h3>Prednisolone 10mg</h3>
+  <p>Steroid to reduce inflammation and allergies.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 24 -->
+<div class="category">
+  <img src="https://th.bing.com/th/id/OIP.FG8ZeUMwMjyobGhxQ_pUIAHaE8?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3">
+  <h3>Hydrocortisone Cream</h3>
+  <p>Used for skin inflammation, eczema, and rashes.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 25 -->
+<div class="category">
+  <img src="https://wellonapharma.com/admincms/product_img/product_resize_img/levothyroxine-sodium-tablets-50mcg_1638449649.jpg">
+  <h3>Levothyroxine 50mcg</h3>
+  <p>Hormone replacement for hypothyroidism.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 26 -->
+<div class="category">
+  <img src="https://vinmec-prod.s3.amazonaws.com/images/20220505_073745_108156_glimepiride-2mg.max-1800x1800.jpg">
+  <h3>Glimepiride 2mg</h3>
+  <p>Controls blood sugar in type 2 diabetes.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 27 -->
+<div class="category">
+  <img src="https://tse2.mm.bing.net/th/id/OIP.wX-quYfDh1mca0BeaiDJpwHaHa?rs=1&pid=ImgDetMain&o=7&rm=3">
+  <h3>Gliclazide 80mg</h3>
+  <p>Helps lower high blood sugar in diabetes.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 28 -->
+<div class="category">
+  <img src="https://cdn.shop-apotheke.com/images/D08/738/426/D08738426-p15.jpg">
+  <h3>Telmisartan 40mg</h3>
+  <p>Reduces high blood pressure and kidney strain.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 29 -->
+<div class="category">
+  <img src="https://tse1.mm.bing.net/th/id/OIP.BLOaeCIhGNbclb0ZZ4LPhQHaHa?rs=1&pid=ImgDetMain&o=7&rm=3">
+  <h3>Enalapril 5mg</h3>
+  <p>ACE inhibitor for hypertension and heart failure.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 30 -->
+<div class="category">
+  <img src="https://tse2.mm.bing.net/th/id/OIP.LMOxfaLCFeCmRgU1lSZTxwHaFB?rs=1&pid=ImgDetMain&o=7&rm=3">
+  <h3>Lisinopril 10mg</h3>
+  <p>Lowers blood pressure and improves heart health.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 31 -->
+<div class="category">
+  <img src="https://res-1.cloudinary.com/dk0z4ums3/image/upload/c_scale,h_500,w_500/v1/production/pharmacy/products/1698638775_albendazole_holi-removebg-preview">
+  <h3>Albendazole 400mg</h3>
+  <p>Antiparasitic medicine for worm infections.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 32 -->
+<div class="category">
+  <img src="https://5.imimg.com/data5/SELLER/Default/2023/10/355402163/CQ/XE/OY/15594117/mebendazole-tablet-500x500.jpg">
+  <h3>Mebendazole 100mg</h3>
+  <p>Used for deworming and intestinal parasites.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 33 -->
+<div class="category">
+  <img src="https://5.imimg.com/data5/SELLER/Default/2020/9/DG/HI/PL/73935541/antimalarial-drugs-500x500.jpg">
+  <h3>Chloroquine 250mg</h3>
+  <p>Used in malaria prevention and treatment.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 34 -->
+<div class="category">
+  <img src="https://th.bing.com/th/id/OIP.mpjX2FUZYJfosT2WACWYBgHaHa?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3">
+  <h3>Hydroxychloroquine 200mg</h3>
+  <p>Used for malaria, arthritis, and autoimmune diseases.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 35 -->
+<div class="category">
+  <img src="https://www.reutter.cl/imagenes/productos/ondansetron-comprimidos-bucodispersables-4-mg.jpg">
+  <h3>Ondansetron 4mg</h3>
+  <p>Prevents nausea and vomiting.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 36 -->
+<div class="category">
+  <img src="https://tse1.mm.bing.net/th/id/OIP.xCBw7fAtggj4iRkLtP51qwHaHa?rs=1&pid=ImgDetMain&o=7&rm=3">
+  <h3>Domperidone 10mg</h3>
+  <p>Used for nausea, vomiting, and indigestion.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 37 -->
+<div class="category">
+  <img src="https://smilepharma.co.uk/wp-content/uploads/2024/12/Web-images-SP-110.jpg">
+  <h3>Loperamide 2mg</h3>
+  <p>Stops diarrhea and reduces bowel movement.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 38 -->
+<div class="category">
+  <img src="https://th.bing.com/th/id/R.13274a28d350e5325fbc5c68740e6058?rik=JzZRvsMDmLO1xw&riu=http%3a%2f%2f5.imimg.com%2fdata5%2fSELLER%2fDefault%2f2022%2f11%2fTS%2fZI%2fIN%2f143320144%2fors-oral-rehydration-salts-500x500.jpeg&ehk=e5DFJ6f07%2fzJwqorKrgdOHG4hAWNA22ABGWtLTSyE04%3d&risl=&pid=ImgRaw&r=0">
+  <h3>Oral Rehydration Solution (ORS)</h3>
+  <p>Restores fluids and electrolytes in diarrhea.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 39 -->
+<div class="category">
+  <img src="https://th.bing.com/th/id/OIP.awGwrkemhgnLPbtsLBIQEAHaHa?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3">
+  <h3>Iron + Folic Acid</h3>
+  <p>Used to treat anemia and iron deficiency.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 40 -->
+<div class="category">
+  <img src="https://tse4.mm.bing.net/th/id/OIP.YvHGm8cZSSGFcMQ2S-l9HwHaFv?rs=1&pid=ImgDetMain&o=7&rm=3">
+  <h3>Vitamin B-Complex</h3>
+  <p>Boosts energy and improves metabolism.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 41 -->
+<div class="category">
+  <img src="https://th.bing.com/th/id/OIP.jKleejgIzM6n9zekZh2JbAHaHa?w=180&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3">
+  <h3>Vitamin C 500mg</h3>
+  <p>Boosts immunity and improves skin health.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 42 -->
+<div class="category">
+  <img src="https://th.bing.com/th/id/OIP.1wQoGXGAYZZu8XOeL4_r4gHaHa?w=150&h=181&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3">
+  <h3>Vitamin D3 1000 IU</h3>
+  <p>Strengthens bones and supports immunity.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 43 -->
+<div class="category">
+  <img src="https://tse4.mm.bing.net/th/id/OIP.8y0Xa-FnvXE5kjuubZpJcwHaHb?rs=1&pid=ImgDetMain&o=7&rm=3">
+  
+  <h3>Calcium Carbonate 500mg</h3>
+  <p>Improves bone strength and prevents deficiency.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 44 -->
+<div class="category">
+  <img src="data:image/jpeg;base64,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">
+  <h3>Zinc Sulphate 50mg</h3>
+  <p>Boosts immunity and wound healing.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 45 -->
+<div class="category">
+  <img src="data:image/jpeg;base64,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">
+  <h3>Multivitamin Tablets</h3>
+  <p>Supports overall health and wellness.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 46 -->
+<div class="category">
+  <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxESEhUSEg8VFRUVFRUVFRUVFRAVFRcVFhUXFxUVFRUYHSggGBolHRUWITEhJSkrLi4uFx8zODMsNygwLisBCgoKDg0OFxAQFSsdHR0tKzItLSstKy0tLTcrKzcrLS0tLSstKystLS8rLSstKystKy0tKysrKysrKys3Li0tK//AABEIAM0A9gMBIgACEQEDEQH/xAAbAAEAAQUBAAAAAAAAAAAAAAAAAQIDBAUGB//EAEcQAAIBAgMFBAUGCwYHAAAAAAECAAMRBBIhBQYTMUEiUWFxMlKBkdEUNJKhscEVFiNCYnJzgrLh8CQzQ1NjsweEoqPCw/H/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAQIDBP/EACYRAQACAQMDAwUBAAAAAAAAAAABAhEDEjEhQXEEE1EUMkJhkVL/2gAMAwEAAhEDEQA/APcIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICJEmAiIgIiICIiAiIgIiICIkQJiIgIiICIiAiIgIiICIiAiIgIiICIiAiRJgIlrFYhaal2NlHM+201rbxUB1Y+SmBt4mkbeWiOj+4fGWn3pp9Kbn6Pxgw6CJzJ3q7qJ9rfyltt6KnSivtY/CTK4dVE5E7x4g8kQfSP3zS43frFJUemaBGRcwbJZanhTNyCfA2jJFZl6RE8vG+W0HyFcPUVHQsHZLEN6jIqll8+UtjeLatRFcUWQG4ZGZeJfoQBYZfMg89Iy17cvVIvPNcFj8fUT8oTScNazMWDLb0gFbTyMjF08aUOSujPfTOKwW3UaOTeMm39vSS475bbEoObqPNhPJV2PtB2fiYtQjDQqL1Kbd6nLZl8CPbMinu/XKrxMQC66EqrqjDoSisLN439kmTZHy9NbadAc61P6a/GWH27hhzxCe+880G6TsripjKpub08hKmkb37JuSw8GJEu47cylWCCpUfscyoprnb1nsuvlyjqu2Pl6A28+EH+ONOdg3wlpN7MKwujlxyuq3F/Ocg+69BlAdM9rZWIVWW2gCsgBEyNkbv0sNT4dFMq5i1rs3aNrm58hHVNsOlbeqj0p1D7FH3yht6l6UH9pUTWDBn1ZWMA3qn65UwyzvU3Sh73/lIXeepcXoC3WzG8sDZ7erLo2c/cPeIXDfYHaVOqNDY+qdD/OZl5zC7ObvA9s2eDqVF0Zww9t/fEM4bSJAMmVCIiAiIgIiIGl3yqFcFXYc1TMPMEGcBsjai1RYmzDmPDoVPUEWPtnoe9LhcLVJ5AAnyzCeV4nZvDJrUD6KuQlrgFlsSlgTy1t3iSW6xEuvTCjvvKxhRMbcnaZrUiWQaH/77Jt2xlsQtLIuU0mflrcOo++ThqtZmZYYw3cJcXCH1ZV+MFMMykFcrFb2Buc/DAsNRdiAPObPjHvlwjXDAn1TK12e3daZvFPfI4h74wjHXZplY2b4iXLyZcCgYFfWErGET1okgxhAYdO+TwEkXk3gSKaerKrL6olF5F5RdDD1R7pOfuAlkReBeNUzT7T2w9N8i5fRBJbNdczWBKjmPAfV12d5EDCO0qhzLw2S1JXzWZu2w1QKBqV6+Y8bYdeti8lOogJbhsWp2TLnzIFvfXkW0uOXITc2kCRWkptjyQdALkG+S9ixPK5uAABfnYmbPYlPELcV3zHsBdQToLNew6mZIl7DasvnINwIgRKwREQERECJMiTA0+9x/slXW2g1tf8AOHTrPN6FRqYzFexzYA3yn1l71PO3Sej73/NanP8AN5c/SE8/wbDv58h08Svw84aiW73aRRnyAANZtORJ6/ZMpz/a18KDf7iyxsAel7JdPzv/AJf/ANkzfs76P5eJZjYSmeaKfSOoB9I3b3mX5AgzTgmTKZIgTERCpEmUGoLgEi5vYd9tTaUYvErTRnbMVUXOVXdu7RVBJ59BCYXxF5r9kbWp4gFqa1QotrUpVKYa9/RzgX5GXTj14RqgEjUAaAkh8gt5nl5yjLgS1ia4QAkE3ZEFu92Cj7ZcRgeo0NjYg2PW/cYFUgzma21sWyNWpNRWnSppUdGpuzVM13yqwcZPyeTodW9k3u0awQXZsqjMWYcwqKznX9365BkxONO9KmmlXgsUYqXIxIYJTZxTDXTQtmzdnoEa5mXg9sg06tSrhdUq0qaorcRmNVKbIDmsAw4gv0FucDpHqgc2A8yBFOoG1BBHgQZxp3yp8JqiYEhlp8XKzUVJpCkKjNdb62ZABzJdZ1eBvlLEWLMSR3Edm3j6MKypkYAXceF5igzM2YO0fKQltRECJWCIiAiIgRERA1G9lQLhahPIZb/SE88r0rdpeXPTn+ss9B3vqBcK5PK6X9rCcBbh9Ox/D/KFhvN3nBzEHQgTIHzs/sF/3Gljd5R2rdbGXqfzt/2FP66j/CZt2ejR/Lwqx2MZa1GmtrOx4l/VysFt3Et/CZi4jeHDnNkrG9PtMFSoSVUOxUC2txTfl3GYOKxFbj8Xh0xQGIpJxTUOcLTJpm1PLa2d31zctY2hdl4jaGqlZxfQrTyLQojXlYYjMfFzNOLJ2Zt3M4Dip2log9ghUdqRqHNfVSxawHgOUvrvCrBWWhUKnKzNZRlpsQq1CCbkE30GtlJ7r4W0iBTcjm+Irnz4VJ6S/XTWXcXXRHq4cEcRzRCJbXgqi5nA9UBantsOZECqvvBU7XDw2YAVmRmcKGGHfLWJ0OUcsp6k9BrMmtthgoyUwXL1ECkkXyuKam4Gl2enfuBbumH8mc0SuU3+S000B9Ku54nusCfAyeC4etVFNnCYlcqJlLGmO1UK3NiQ1Tl/pQK6uNxIZKRWma2YIKgVgpDsO2qkkgZFqXF9SnObHAYpxQL1GDMgq3cAKGFNmGa3IXC3tMPBYas9da1VMul7XXs9mplQ26jjEE/omZa4FvkvB0DGnkbuuw7evtaBpnxJpHDrx2DIlAcJASp7Jes1Y2sLqDYXHK/WY1VWwtJAXZy1GlVdSxK8SkeKAi8lBCMLDnlHWbTH7ErVTUTiItJnqPoG4h4tFqRv0BUNpz9lpd/AbVAxr1QzlWS6LkAThuiWBJ1HEqN5v3CEanD7PR3QVKFRFzpUJrkXarTpVs9awY2uTS7umkztnIKOHxDLS4dVEKVVFrNVSncVAR6RfOpvz5X1EzfwHmH5Wu7swqCowCJnFRFS1gDlACra3UdbzKw2zVWmabM1TM2Z3cjM7aWLZQB+aosABYQNRszZLOWY4huFxbGiFQK3Ay0lzPbMReiDYWB5d82m06JqXQVOGSjduysQSVAOVtCPS0mZQpKgyqLDU+0ksfrJh6anmoPmAYHM/ithrtnrsQ6niLmpgO5NU8WwGhHGewGg000mfT2fhhTVCzPlY1CxLFmdlZS7FRqbMbd2luU26oByAHkBKiYHMY3dzD1HpsEYIjK+QU9WZOGF7baqLUaakdQvtnQ4dCFAPOwv59frvLhiFJsNlDVj5TXzZ7KHZJ8YSzPiIhkiIgIiICJEmBo98lvhmHey/byPhOCwlguS1suhBN/r6id3vnf5Ppzzr7bXNpwrjPqNGHvHereEsNRw3u7ygBgB3S9Q+d1f2NH+KpLG7bEqxIse6X8P85reFOiP4zMW5h20uLeF6ts6k1LgOganYAqb62N9TzvfWWsPsbDIrIlBArAhltcMDa4a97g5R7pgb2b0UsAitURnLkhUUqDYC5Y36ch7ZVt7bVajTpvQwjV84LGxsEXKGDM1vGWbQzGnacdOW8WmANAOvQdecqAnnuF39xD4bEYk4ZEWlkWmbuytUdwCpOlwBrp4TJxW8WMrNRwmGyLiGorWr1GHYp5gCFUG+uo535iZ3w6fT37u6PnLWDw4poEBJtfVjdmJJLMx6kkknznnW1N4dpUsAeNmpYg11pU6mVVLrYkkC1ulr25GYe8W1ahxeIpNtKpQShSQCzN+UqrTS4AB5libyTfDVfTWnu9XWSzAakgeek43dPeWnSwdL5di1FYgtZ2/KZCx4eYc/Rtqelpb3+p1cUuHSlQetROavUKnIpUL2AXPo8ye+am3RmNCd+2f67M4qmFZzUXKt8zZlyrbnc9JYTauHam1YV6ZpLfNUDqVFudyPMe8TzLZZoV1wOEp0jSo1alavXRnLZ+FoLtpdewf6EwNnqrMlHRMNiNoVKlibIaNHKFGvTW37sz7jtHpY7vWdk7aw+KDNQqhwpyta4IPiDrM6843/h/RDPjMQihaVWuVpACwK079oDu7U7GbrOYeXVrFbYgkGDIMrmXkEyIMBeLwIhUgzcbMHY8yZp5u8AOwvlCWZEREMkREBERAiTIkwOd35cjDgjnxF07+c4lSHs6EeI7wZ2O/7Ww6+NVf4W69POcGGKnMPEkd+upt3949sNQ6vYY7LecqwfzjEHwoj/pY/fLe7zhkJHU/dK8DrWxP61Mf9sfGZtzD0af228PMN7tpfKa2KqcGpUp06ZoUnVb00ZXBqVGbpfUeREydvbzM+FwuETOFfD0Wrui5mKkW4aj9259k9OoYKkiGmlJFQ6lQqhT5jryl1aajkoHkAJnZLpHqK9I28PONtt8o2fQw+FwdanTOIVMrJ2sqrc1Gt3lhqesycXhMfhMfXq4fCcZa6KqODYJZVAv3Wy8j4T0ISRGxn6mY6Y6OFxW7eMq/IErVONw6prYh2YaHMpCIOoAFvfM/d3dMLWxNfF0qVR6tYvTv28q3Y9Roe0PdOsky7IY9+0xhq8Xu1gqtQ1amFR3awLMCdALAW5chMHbe6QxFUVFxVWiMgptTpnslBpYDpcWB8p0ckGaxDFdS0TnLnsduVg6qUUyugoqUXI1iVPpBjbW5vr4mZWN3YwdWlTovQBSl/dgFgVvzGYG5vzPjNxeReNsE6t/lawuGSmq06ahUUWVQLADuEvGU5ozSsZJSTJJkQhKSYMpMKqvF5SJIgVgzoMMLKB4D7Jz6idEgsIZlVERCEREBERARLNWoRNXjdoMt4GJvwoNFAeWf/wATODdCptbly6X7gD39x9k6Da+1DVshPI3mtdLj7PCWGm62CtqZsLDMZOzP73E/tVHupJ8ZOxAeHr3nlGyvTxB/1z9VNBMW5h30/ssz4iJpyLybyIECoGTKbybwiu8XlAMgtAuXlJlHEHePfHEHeIEloBlGcd4kGsvrD3iFXbyLyycQnrj3iSK6esPfCLl4lo4hPWHvECuvrD3iBdEqWWxUX1h7xLmcd494gXqC3YeY+2b8Tn8LWXMO0DY9CDOgUwzKYiIQiIgIiIFDpeazHYK4m2lLLeQedbW2eynMBMOkbz0HHYEMOU5PaGyijZlEsNMzZI/JjzM1hx/yehi8RlzcOpWfKOuULp9U3OywBSGvf9swtm1aYWqHZbNXraMRqC1uR5iZtzDvpzEVtn9Obfb+JSmzPisPULLQZVojt0+LVVLG+ZSLNzNj4TC2hvtXqU8QqU0UinicrU3ZqlM0myq7qRZQxItOsw9LAUlKU6dIKWDFUp3BYG4JAGpBlWAahRXJQw9S1ySFpPcliWJu3PUkyYlfc0/8tDgdv4t8ZTo5bJxXR1NKpmCJTJWo1Y9ntnXSbvaW0GD5FNrcz18hM75VXb0cFVP6xRftM4/adSrxXzpkOblmDdB1liHO94niMNzhWqVXCrU1PidO8zd0NhE+lXc6eQvOZ3OqE4kD9Fvsv909DpK0rDh9q0Govl4pPUHUaTDLFtM5983W91G9Qfq/fNC6WGnMkAe2MJlUqW/OvMnB4bPUVcxFz09/3SvFYcKRbkR/X2SvZPzilbvP8JlwOlp7Eo2tkv4km/vnP7V2eKNSysbEXF+nhO0CHrOd3np3ZD+iftiBoGQ98lBaX6KXIHjL2LogNpyIv/XumkVbPoio6q3LU+dhynRfIqQsMi8u4TntmtatTH631idb8nvY90krDktsUBTcqPRIvY68+Ymw3T2Vh3pkmirFWOrXOnMc5b3lQZ111y/fM7c8WFQeIMI3tLCovooo8gBLwkxIhERAREQEREBERAhhLFTDK3MTIiBgnZVE86YlSbMojlSX3CZkQLSUFHJQPYJctJiBFp5TvebYmp5j7BPV5wG+e61erV4tCzXGq8jpEDnt06+XFKx6d3cQR989W46WuGH9CeXbK2LjKNTM2GZvIrOvp4zFWFsA/wC89MSjE21WDsSt9NNfOaV6Z08CDNvU2fjXPzZV86o+Eo/AGN58On9M/CFYtV81pTg+zUR/VN7TL/AWO/y6X02+Eq/AOOBByUdP0m+EGXW08WpUG5H1+M5ratYVGuL6XAv1/q0yqOCx9tVoD95zLFTYmNPWiPpmEa5QQby7V7UyPxexvr0fc/xlY3bxf+dS+i3xlyrCojKwa3LlOrp4wZQcpHkdJz1XdzG/m1aJ81b4yPwVtQaK9D3P8ZBOPfiNfLa2gmw3Y0dh3gH3H+c0z7C2of8AEoAnrlY/aZvN1dh1qGZ69biO1hoLAAdABA6KIiRCIiAiIgIiICIiAiIgIiICIiAiIgRaLSYgRaLSYgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiIH//2Q==">
+  <h3>Azithromycin 500mg</h3>
+  <p>Strong antibiotic for bacterial infections.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Allergy Management Modal -->
+<div id="allergyModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+  <div style="background: white; padding: 30px; border-radius: 10px; width: 80%; max-width: 600px; max-height: 80vh; overflow-y: auto; color: #333;">
+    <h2>Manage Your Allergies</h2>
+    <p>Select all that apply to you:</p>
+    
+    <div id="commonAllergies" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 20px 0;">
+      <!-- Common allergies will be added here by JavaScript -->
+    </div>
+    
+    <div style="margin: 20px 0;">
+      <h4>Add Custom Allergy:</h4>
+      <input type="text" id="customAllergy" placeholder="Enter allergy name" style="padding: 8px; width: 60%; margin-right: 10px;">
+      <button onclick="addCustomAllergy()" style="padding: 8px 15px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer;">Add</button>
+    </div>
+    
+    <div style="margin: 20px 0;">
+      <h4>Your Selected Allergies:</h4>
+      <div id="selectedAllergies" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+        <!-- Selected allergies will appear here -->
+      </div>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+      <button onclick="saveAllergies()" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">Save Changes</button>
+      <button onclick="closeAllergyModal()" style="padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Allergy Management Button -->
+<button onclick="openAllergyModal()" style="position: fixed; bottom: 30px; right: 30px; padding: 12px 20px; background: #ffc107; color: #212529; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.2); z-index: 100; display: flex; align-items: center; gap: 8px;">
+  <i class="fa-solid fa-shield-virus" style="font-size: 1.2em;"></i>
+  <span>Manage Allergies</span>
+</button>
+
+<!-- Medicine 47 -->
+<div class="category">
+  <img src="data:image/jpeg;base64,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">
+  <h3>Ceftriaxone Injection</h3>
+  <p>Broad-spectrum antibiotic injection.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 48 -->
+<div class="category">
+  <img src="data:image/jpeg;base64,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">
+  <h3>Doxycycline 100mg</h3>
+  <p>Used for infections like acne and malaria prevention.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 49 -->
+<div class="category">
+  <img src="data:image/jpeg;base64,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">
+  <h3>Erythromycin 250mg</h3>
+  <p>Antibiotic for respiratory and skin infections.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+<!-- Medicine 50 -->
+<div class="category">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVab3oPIUysIszKXSq5eNVFdFPURpqEN_GrA&s">
+  <h3>Ciprofloxacin 500mg</h3>
+  <p>Powerful antibiotic for urinary and gut infections.</p>
+  <div class="buttons">
+    <button class="shop-btn">Shop Now</button>
+    <button class="cart-btn">Add to Cart</button>
+    <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
+  </div>
+</div>
+
+
+
+  <!-- 👉 Repeat your other 49 medicines here (same structure with buttons) -->
+
+</section>
+
+<!-- 📌 Bottom Navigation -->
+<div class="bottom-nav">
+  <a href="1st.html" class="active"><i class="fa-solid fa-user"></i><span>My Profile</span></a>
+  <a href="medicine.html"><i class="fa-solid fa-map-location-dot"></i><span>Availability</span></a>
+  <a href="kit.html"><i class="fa-solid fa-prescription-bottle-medical"></i><span>Medical Kit</span></a>
+  <a href="order.html"><i class="fa-solid fa-cart-shopping"></i><span>Orders</span></a>
+  <a href="default.html"><i class="fa-solid fa-calendar-days"></i><span>Schedule</span></a>
+</div>
+
+<script>
+  // 🔎 Search Function
+  function searchMedicines() {
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let items = document.getElementById("medicineList").getElementsByClassName("category");
+    for (let i = 0; i < items.length; i++) {
+      let name = items[i].getElementsByTagName("h3")[0].innerText.toLowerCase();
+      items[i].style.display = name.includes(input) ? "" : "none";
+    }
+  }
+
+  // 🛒 Cart + Wishlist Logic
+  let cart = [];
+  let wishlist = [];
+  
+  // Prevent adding allergic medicines to cart
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('cart-btn') || e.target.classList.contains('shop-btn')) {
+      const medicineCard = e.target.closest('.category');
+      if (medicineCard) {
+        const medicineName = medicineCard.querySelector('h3').textContent.trim();
+        if (hasMatchingAllergies(medicineName)) {
+          e.preventDefault();
+          e.stopPropagation();
+          showBlockingError(`This medicine contains ingredients you're allergic to and cannot be purchased.`);
+          return false;
+        }
+      }
+    }
+  });
+
+  document.querySelectorAll(".cart-btn").forEach(button => {
+    button.addEventListener("click", (e) => {
+      let medicine = e.target.closest(".category").querySelector("h3").innerText;
+      
+      // Check if user has milk/lactose allergy and medicine contains milk
+      const hasMilkAllergy = userAllergies.some(allergy => 
+        allergy.toLowerCase().includes('milk') || allergy.toLowerCase().includes('lactose')
+      );
+      
+      if (hasMilkAllergy && containsMilk(medicine)) {
+        alert('⚠️ WARNING: This medicine contains milk/lactose which you are allergic to. Please consult your doctor before purchasing.');
+        return;
+      }
+      
+      cart.push(medicine);
+      alert(medicine + " added to cart!");
+    });
+  });
+
+  document.querySelectorAll(".wishlist-btn").forEach(button => {
+    button.addEventListener("click", (e) => {
+      let medicine = e.target.closest(".category").querySelector("h3").innerText;
+      if (!wishlist.includes(medicine)) {
+        wishlist.push(medicine);
+        e.currentTarget.classList.add("active");
+        alert(medicine + " added to wishlist!");
+      } else {
+        wishlist = wishlist.filter(item => item !== medicine);
+        e.currentTarget.classList.remove("active");
+        alert(medicine + " removed from wishlist!");
+      }
+    });
+  });
+</script>
+<script>
+  // Comprehensive medicine details and allergy information
+  const medicineDetails = {
+    // Pain Relievers
+    "Paracetamol 500mg": {
+      type: "Pain Reliever & Fever Reducer",
+      description: "Relieves mild to moderate pain and reduces fever.",
+      allergyInfo: "Generally safe when taken as directed. Avoid with liver disease.",
+      safe: true
+    },
+    "Ibuprofen 400mg": {
+      type: "NSAID Pain Reliever",
+      description: "Reduces inflammation, pain, and fever.",
+      allergyInfo: "May cause stomach irritation. Avoid if allergic to aspirin.",
+      safe: false
+    },
+    "Aspirin 75mg": {
+      type: "Blood Thinner & Pain Reliever",
+      description: "Prevents blood clots and reduces pain/inflammation.",
+      allergyInfo: "May increase bleeding risk. Avoid in children with viral infections.",
+      safe: false
+    },
+    
+    // Allergy Medications
+    "Cetirizine 10mg": {
+      type: "Antihistamine",
+      description: "Relieves allergy symptoms like runny nose and itchy eyes.",
+      allergyInfo: "May cause drowsiness. Avoid with alcohol.",
+      safe: false
+    },
+    "Loratadine 10mg": {
+      type: "Non-Drowsy Antihistamine",
+      description: "24-hour relief from allergy symptoms.",
+      allergyInfo: "Rare side effects include headache or dry mouth.",
+      safe: true
+    },
+    "Fexofenadine 120mg": {
+      type: "Non-Drowsy Antihistamine",
+      description: "Relieves seasonal allergy symptoms.",
+      allergyInfo: "Take on an empty stomach for best absorption.",
+      safe: true
+    },
+    
+    // Antibiotics
+    "Amoxicillin 500mg": {
+      type: "Antibiotic",
+      description: "Treats bacterial infections like pneumonia and ear infections.",
+      allergyInfo: "Common cause of allergic reactions. Inform doctor of penicillin allergy.",
+      safe: false
+    },
+    "Azithromycin 500mg": {
+      type: "Macrolide Antibiotic",
+      description: "Treats various bacterial infections including STDs.",
+      allergyInfo: "May cause diarrhea. Take with food to reduce stomach upset.",
+      safe: true
+    },
+    "Ciprofloxacin 500mg": {
+      type: "Fluoroquinolone Antibiotic",
+      description: "Treats various bacterial infections including UTIs.",
+      allergyInfo: "May cause tendon problems. Avoid in children and pregnant women.",
+      safe: false
+    },
+    
+    // Heart and Blood Pressure
+    "Amlodipine 5mg": {
+      type: "Calcium Channel Blocker",
+      description: "Treats high blood pressure and chest pain.",
+      allergyInfo: "May cause swelling in ankles/feet. Rise slowly from sitting.",
+      safe: true
+    },
+    "Lisinopril 10mg": {
+      type: "ACE Inhibitor",
+      description: "Treats high blood pressure and heart failure.",
+      allergyInfo: "May cause dry cough. Avoid in pregnancy.",
+      safe: false
+    },
+    "Atorvastatin 20mg": {
+      type: "Cholesterol Medication",
+      description: "Lowers cholesterol and reduces heart attack risk.",
+      allergyInfo: "May cause muscle pain. Avoid grapefruit juice.",
+      safe: true
+    },
+    
+    // Diabetes
+    "Metformin 500mg": {
+      type: "Biguanide",
+      description: "First-line treatment for type 2 diabetes.",
+      allergyInfo: "May cause stomach upset. Take with meals.",
+      safe: true
+    },
+    "Gliclazide 80mg": {
+      type: "Sulfonylurea",
+      description: "Stimulates insulin production in type 2 diabetes.",
+      allergyInfo: "May cause low blood sugar. Monitor glucose levels.",
+      safe: false
+    },
+    
+    // Mental Health
+    "Sertraline 50mg": {
+      type: "SSRI Antidepressant",
+      description: "Treats depression, anxiety, and panic disorders.",
+      allergyInfo: "May increase suicidal thoughts in young adults.",
+      safe: false
+    },
+    "Alprazolam 0.5mg": {
+      type: "Benzodiazepine",
+      description: "Treats anxiety and panic disorders.",
+      allergyInfo: "May be habit-forming. Avoid alcohol.",
+      safe: false
+    }
+  };
+
+  // 🛍 Shop Now → Show medicine details
+  document.querySelectorAll('.shop-btn').forEach(button => {
+    button.addEventListener('click', e => {
+      const medicine = e.target.closest('.category').querySelector('h3').innerText;
+      const details = medicineDetails[medicine] || {
+        type: "General Medicine",
+        description: "No specific information available.",
+        allergyInfo: "No known common allergies.",
+        safe: true
+      };
+      
+      // Create and show the medicine details popup
+      const popup = document.createElement('div');
+      popup.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        z-index: 1000;
+        max-width: 400px;
+        width: 90%;
+        text-align: left;
+      `;
+      
+      popup.innerHTML = `
+        <h3 style="color: #2c3e50; margin-top: 0;">${medicine}</h3>
+        <p><strong>Type:</strong> ${details.type}</p>
+        <p><strong>Description:</strong> ${details.description}</p>
+        <p style="color: ${details.safe ? '#27ae60' : '#e74c3c'}; font-weight: bold;">
+          ${details.safe ? '✅ Safe' : '⚠️ Warning'}: ${details.allergyInfo}
+        </p>
+        <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+          <button id="cancelBtn" style="padding: 8px 20px; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+          <button id="proceedBtn" style="padding: 8px 20px; background: #2ecc71; color: white; border: none; border-radius: 5px; cursor: pointer;">Proceed to Order</button>
+        </div>
+      `;
+      
+      // Add overlay
+      const overlay = document.createElement('div');
+      overlay.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 999;
+      `;
+      
+      // Add to document
+      document.body.appendChild(overlay);
+      document.body.appendChild(popup);
+      
+      // Add event listeners
+      document.getElementById('proceedBtn').addEventListener('click', () => {
+        window.location.href = "order.html?medicine=" + encodeURIComponent(medicine);
+      });
+      
+      const closePopup = () => {
+        document.body.removeChild(overlay);
+        document.body.removeChild(popup);
+      };
+      
+      document.getElementById('cancelBtn').addEventListener('click', closePopup);
+      overlay.addEventListener('click', closePopup);
+    });
+});
+
+
+  // 👤 Profile Button → Redirect to user-specific profile
+  document.querySelectorAll(".profile-btn").forEach(button => {
+    button.addEventListener("click", (e) => {
+      // Get current user ID from localStorage
+      const lastLogin = localStorage.getItem('lastLogin');
+      if (lastLogin) {
+        const userData = JSON.parse(lastLogin);
+        window.location.href = "1st.html?userId=" + userData.id;
+      } else {
+        alert("❌ Please login first to access your profile.");
+        window.location.href = "login.html";
+      }
+    });
+  });
+
+  // 👋 Personalized Greeting
+  function showPersonalizedGreeting() {
+    console.log('🔍 Checking for personalized greeting...');
+    
+    // Get username from URL parameters first
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlUsername = urlParams.get('username');
+    
+    // Check if username is stored in localStorage
+    const storedUser = localStorage.getItem('currentUser');
+    
+    let usernameToShow = null;
+    
+    // Priority: URL parameter > localStorage > default
+    if (urlUsername) {
+      usernameToShow = urlUsername;
+      console.log('📝 Username from URL:', usernameToShow);
+    } else if (storedUser) {
+      usernameToShow = storedUser;
+      console.log('💾 Username from localStorage:', usernameToShow);
+    }
+    
+    if (usernameToShow) {
+      // Show greeting with username
+      document.getElementById('username').textContent = usernameToShow;
+      document.getElementById('greeting').style.display = 'block';
+      
+      // Store username in localStorage for future use
+      localStorage.setItem('currentUser', usernameToShow);
+      
+      console.log('✅ Greeting displayed for:', usernameToShow);
+    } else {
+      console.log('❌ No username found, greeting hidden');
+      document.getElementById('greeting').style.display = 'none';
+    }
+  }
+
+  // Show greeting when page loads
+  window.onload = function() {
+    console.log('🚀 Page loaded, showing greeting...');
+    showPersonalizedGreeting();
+  };
+</script>
+
+  <script>
+    // Common allergies to show as options
+    const commonAllergies = [
+      'Penicillin', 'Sulfa drugs', 'Aspirin', 'Ibuprofen', 'Codeine',
+      'Morphine', 'Latex', 'Iodine', 'Egg protein', 'Gelatin',
+      'Neomycin', 'Streptomycin', 'Cephalosporins', 'Sulfonamides', 'Tetracyclines',
+      'Milk', 'Eggs', 'Peanuts', 'Tree nuts', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'
+    ];
+
+    // Medicine to allergy mapping
+    const medicineAllergies = {
+      'Paracetamol 500mg': ['Aspirin', 'Ibuprofen'],
+      'Ibuprofen 400mg': ['Aspirin', 'NSAIDs'],
+      'Amoxicillin 500mg': ['Penicillin', 'Cephalosporins'],
+      'Azithromycin 250mg': ['Macrolides', 'Erythromycin'],
+      'Omeprazole 20mg': ['PPIs', 'Pantoprazole'],
+      'Cetirizine 10mg': ['Antihistamines'],
+      'Metformin 500mg': [],
+      'Atorvastatin 10mg': ['Statins'],
+      'Amlodipine 5mg': ['Calcium channel blockers'],
+      'Metoprolol 25mg': ['Beta blockers'],
+      'Losartan 50mg': ['ARBs'],
+      'Hydrochlorothiazide 12.5mg': ['Sulfa drugs', 'Thiazides'],
+      'Levothyroxine 50mcg': [],
+      'Pantoprazole 40mg': ['PPIs'],
+      'Diclofenac 50mg': ['NSAIDs', 'Aspirin'],
+      'Ciprofloxacin 500mg': ['Quinolones', 'Fluoroquinolones'],
+      'Doxycycline 100mg': ['Tetracyclines'],
+      'Prednisolone 10mg': ['Steroids'],
+      'Metronidazole 400mg': ['Nitroimidazoles'],
+      'Ceftriaxone 1g': ['Cephalosporins', 'Penicillin'],
+      'Heparin Injection': ['Heparin', 'Blood thinners'],
+      'Warfarin 5mg': ['Blood thinners', 'Warfarin'],
+      'Insulin Glargine': ['Insulin'],
+      'Metoprolol 50mg': ['Beta blockers'],
+      'Atenolol 25mg': ['Beta blockers'],
+      'Furosemide 40mg': ['Sulfa drugs', 'Loop diuretics'],
+      'Spironolactone 25mg': ['Potassium-sparing diuretics'],
+      'Montelukast 10mg': ['Leukotriene receptor antagonists'],
+      'Salmeterol 25mcg': ['Long-acting beta agonists'],
+      'Tramadol 50mg': ['Opioids'],
+      'Pregabalin 75mg': ['Gabapentinoids'],
+      'Amitriptyline 25mg': ['Tricyclic antidepressants'],
+      'Sertraline 50mg': ['SSRIs'],
+      'Diazepam 5mg': ['Benzodiazepines'],
+      'Lorazepam 1mg': ['Benzodiazepines'],
+      'Alprazolam 0.25mg': ['Benzodiazepines'],
+      'Mebendazole 100mg': ['Benzimidazoles'],
+      'Albendazole 400mg': ['Benzimidazoles'],
+      'Vitamin D3 1000 IU': ['Vitamin D'],
+      'Calcium Carbonate 500mg': ['Calcium'],
+      'Zinc Sulphate 50mg': ['Zinc', 'Sulfates'],
+      'Azithromycin 500mg': ['Macrolides', 'Erythromycin']
+    };
+
+    // Load user's allergies from localStorage
+    let userAllergies = JSON.parse(localStorage.getItem('userAllergies')) || [];
+    
+    // List of medicines that contain milk/lactose
+    const milkContainingMeds = [
+      'Calcium Carbonate 500mg',
+      'Antacid Suspension',
+      'Lactulose Solution',
+      'Cefuroxime Axetil 500mg',
+      'Cefpodoxime Proxetil 200mg'
+    ];
+    
+    // Function to check if a medicine contains milk/lactose
+    function containsMilk(medicineName) {
+      // Trim and normalize the medicine name for comparison
+      const normalizedMedName = medicineName.trim().toLowerCase();
+      return milkContainingMeds.some(med => 
+        normalizedMedName === med.toLowerCase()
+      );
+    }
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeAllergyModal();
+      checkMedicineAllergies();
+      
+      // Add hover effect for allergy warnings
+      document.querySelectorAll('.category').forEach(category => {
+        category.addEventListener('mouseenter', function() {
+          const warning = this.querySelector('.allergy-warning');
+          const safe = this.querySelector('.allergy-safe');
+          if (warning) warning.style.display = 'block';
+          if (safe) safe.style.display = 'block';
+        });
+        
+        category.addEventListener('mouseleave', function() {
+          const warning = this.querySelector('.allergy-warning');
+          const safe = this.querySelector('.allergy-safe');
+          if (warning) warning.style.display = 'none';
+          if (safe) safe.style.display = 'none';
+        });
+      });
+    });
+
+    // Initialize allergy modal with checkboxes
+    function initializeAllergyModal() {
+      const container = document.getElementById('commonAllergies');
+      container.innerHTML = '';
+      
+      // Add common allergies as checkboxes
+      commonAllergies.forEach(allergy => {
+        const isChecked = userAllergies.includes(allergy);
+        const div = document.createElement('div');
+        div.className = 'form-check';
+        div.innerHTML = `
+          <label class="form-check-label" style="display: flex; align-items: center;">
+            <input type="checkbox" class="form-check-input" value="${allergy}" 
+              ${isChecked ? 'checked' : ''} onchange="toggleAllergy(this)" 
+              style="margin-right: 8px;">
+            ${allergy}
+          </label>
+        `;
+        container.appendChild(div);
+      });
+      
+      updateSelectedAllergiesDisplay();
+    }
+
+    // Toggle allergy selection
+    function toggleAllergy(checkbox) {
+      const allergy = checkbox.value;
+      const index = userAllergies.indexOf(allergy);
+      
+      if (checkbox.checked && index === -1) {
+        userAllergies.push(allergy);
+      } else if (!checkbox.checked && index > -1) {
+        userAllergies.splice(index, 1);
+      }
+      
+      updateSelectedAllergiesDisplay();
+    }
+
+    // Add custom allergy
+    function addCustomAllergy() {
+      const input = document.getElementById('customAllergy');
+      const allergy = input.value.trim();
+      
+      if (allergy && !userAllergies.includes(allergy)) {
+        userAllergies.push(allergy);
+        updateSelectedAllergiesDisplay();
+        
+        // Add to common allergies if not already there
+        if (!commonAllergies.includes(allergy)) {
+          commonAllergies.push(allergy);
+          initializeAllergyModal();
+        }
+        
+        input.value = ''; // Clear the input
+      }
+    }
+
+    // Update the display of selected allergies
+    function updateSelectedAllergiesDisplay() {
+      const container = document.getElementById('selectedAllergies');
+      container.innerHTML = '';
+      
+      if (userAllergies.length === 0) {
+        container.innerHTML = '<p>No allergies selected</p>';
+        return;
+      }
+      
+      userAllergies.forEach(allergy => {
+        const badge = document.createElement('span');
+        badge.className = 'badge bg-danger';
+        badge.style.margin ='2px';
+        badge.style.padding = '5px 10px';
+        badge.style.borderRadius = '15px';
+        badge.style.display = 'inline-flex';
+        badge.style.alignItems = 'center';
+        badge.style.gap = '5px';
+        badge.innerHTML = `
+          ${allergy}
+          <span onclick="removeAllergy('${allergy}')" style="cursor: pointer;">
+            <i class="fa-solid fa-times"></i>
+          </span>
+        `;
+        container.appendChild(badge);
+      });
+    }
+
+    // Remove an allergy
+    function removeAllergy(allergy) {
+      const index = userAllergies.indexOf(allergy);
+      if (index > -1) {
+        userAllergies.splice(index, 1);
+        updateSelectedAllergiesDisplay();
+        
+        // Uncheck in the modal
+        document.querySelectorAll('#commonAllergies input[type="checkbox"]').forEach(checkbox => {
+          if (checkbox.value === allergy) {
+            checkbox.checked = false;
+          }
+        });
+      }
+    }
+
+    // Save allergies to localStorage
+    function saveAllergies() {
+      localStorage.setItem('userAllergies', JSON.stringify(userAllergies));
+      checkMedicineAllergies();
+      closeAllergyModal();
+      showNotification('Allergy profile updated successfully!', 'success');
+    }
+
+    // Function to check if a medicine contains any of the user's allergies
+    function hasMatchingAllergies(medicineName) {
+      // First check for milk allergy specifically
+      const hasMilkAllergy = userAllergies.some(allergy => 
+        allergy.toLowerCase().includes('milk') || allergy.toLowerCase().includes('lactose')
+      );
+      
+      if (hasMilkAllergy && containsMilk(medicineName)) {
+        return ['Milk/Lactose'];
+      }
+      
+      const medicineAllergens = medicineAllergies[medicineName] || [];
+      return userAllergies.some(userAllergy => 
+        medicineAllergens.some(medAllergen => 
+          medAllergen.toLowerCase() === userAllergy.toLowerCase()
+        )
+      );
+    }
+
+    // Check medicines against user's allergies
+    function checkMedicineAllergies() {
+      // Clear existing warnings
+      document.querySelectorAll('.allergy-warning, .allergy-safe').forEach(el => el.remove());
+      
+      // Check if user has milk/lactose allergy
+      const hasMilkAllergy = userAllergies.some(allergy => 
+        allergy.toLowerCase().includes('milk') || allergy.toLowerCase().includes('lactose')
+      );
+      
+      // Check each medicine
+      document.querySelectorAll('.category').forEach(category => {
+        const medicineName = category.querySelector('h3').textContent.trim();
+        const medicineAllergens = medicineAllergies[medicineName] || [];
+        
+        // Clear any existing messages for this specific medicine
+        const existingWarning = category.querySelector('.allergy-warning');
+        const existingSafe = category.querySelector('.allergy-safe');
+        if (existingWarning) existingWarning.remove();
+        if (existingSafe) existingSafe.remove();
+        
+        // Check for milk allergy first
+        const isMilkAllergy = hasMilkAllergy && containsMilk(medicineName);
+        
+        // Check for other allergies
+        const otherMatchingAllergens = [];
+        userAllergies.forEach(userAllergy => {
+          const isMilkRelated = userAllergy.toLowerCase().includes('milk') || 
+                              userAllergy.toLowerCase().includes('lactose');
+          if (!isMilkRelated) { // Skip milk allergies as they're handled separately
+            const hasMatch = medicineAllergens.some(medAllergen => 
+              medAllergen.toLowerCase() === userAllergy.toLowerCase()
+            );
+            if (hasMatch) {
+              otherMatchingAllergens.push(userAllergy);
+            }
+          }
+        });
+        
+        // If there are any matching allergens or milk allergy
+        if (isMilkAllergy || otherMatchingAllergens.length > 0) {
+          // Combine milk allergy with other allergies if both exist
+          const allMatchingAllergens = [
+            ...(isMilkAllergy ? ['Milk/Lactose'] : []),
+            ...otherMatchingAllergens
+          ];
+          
+          const warning = createWarningMessage(allMatchingAllergens);
+          category.style.position = 'relative';
+          category.prepend(warning);
+          
+          // Disable the Add to Cart button for this medicine
+          const addToCartBtn = category.querySelector('.cart-btn');
+          if (addToCartBtn) {
+            addToCartBtn.disabled = true;
+            addToCartBtn.style.opacity = '0.6';
+            addToCartBtn.style.cursor = 'not-allowed';
+            addToCartBtn.title = 'Cannot add to cart - contains allergens';
+          }
+          
+          // Also disable the Shop Now button
+          const shopNowBtn = category.querySelector('.shop-btn');
+          if (shopNowBtn) {
+            shopNowBtn.disabled = true;
+            shopNowBtn.style.opacity = '0.6';
+            shopNowBtn.style.cursor = 'not-allowed';
+            shopNowBtn.title = 'Cannot shop - contains allergens';
+          }
+        } else if (userAllergies.length > 0) {
+          // Only show safe message if user has allergies set but no matches
+          const safe = createSafeMessage();
+          category.style.position = 'relative';
+          category.prepend(safe);
+        }
+      });
+    }
+
+    // Modal control functions
+    function openAllergyModal() {
+      document.getElementById('allergyModal').style.display = 'flex';
+    };
+
+    function closeAllergyModal() {
+      document.getElementById('allergyModal').style.display = 'none';
+    };
+
+    // Close modal when clicking outside the content
+    window.onclick = function(event) {
+      const modal = document.getElementById('allergyModal');
+      if (event.target === modal) {
+        closeAllergyModal();
+      }
+    };
+
+    // Helper function to create a warning message element
+    function createWarningMessage(matchingAllergens) {
+      const warning = document.createElement('div');
+      warning.className = 'allergy-warning';
+      warning.style.display = 'none';
+      warning.style.position = 'absolute';
+      warning.style.top = '10px';
+      warning.style.left = '10px';
+      warning.style.right = '10px';
+      warning.style.zIndex = '10';
+      warning.innerHTML = `
+        <span style="color: #ffc107; margin-right: 5px;">⚠️</span>
+        <strong>Allergy Warning:</strong> Contains ${matchingAllergens.join(', ')}`;
+      return warning;
+    }
+    
+    // Helper function to create a safe message element
+    function createSafeMessage() {
+      const safe = document.createElement('div');
+      safe.className = 'allergy-safe';
+      safe.style.display = 'none';
+      safe.style.position = 'absolute';
+      safe.style.top = '10px';
+      safe.style.left = '10px';
+      safe.style.right = '10px';
+      safe.style.zIndex = '10';
+      safe.innerHTML = `
+        <span style="color: #28a745; margin-right: 5px;">✓</span>
+        <strong>Safe:</strong> No matching allergens found
+      `;
+      return safe;
+    }
+    
+    // Function to show a blocking error message
+    function showBlockingError(message) {
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'blocking-error';
+      errorDiv.style.position = 'fixed';
+      errorDiv.style.top = '50%';
+      errorDiv.style.left = '50%';
+      errorDiv.style.transform = 'translate(-50%, -50%)';
+      errorDiv.style.backgroundColor = '#f8d7da';
+      errorDiv.style.color = '#721c24';
+      errorDiv.style.padding = '20px';
+      errorDiv.style.borderRadius = '5px';
+      errorDiv.style.zIndex = '1000';
+      errorDiv.style.boxShadow = '0 0 10px rgba(0,0,0,0.2)';
+      errorDiv.style.textAlign = 'center';
+      errorDiv.innerHTML = `
+        <h3 style="margin-top: 0; color: #721c24;">⚠️ Allergy Warning</h3>
+        <p>${message}</p>
+        <button onclick="this.parentElement.remove()" style="
+          background-color: #dc3545;
+          color: white;
+          border: none;
+          padding: 8px 16px;
+          border-radius: 4px;
+          cursor: pointer;
+          margin-top: 10px;
+        ">I Understand</button>
+      `;
+      document.body.appendChild(errorDiv);
+    }
+
+    // Show notification
+    function showNotification(message, type = 'info') {
+      // Remove any existing notifications
+      const existing = document.querySelector('.notification');
+      if (existing) existing.remove();
+      
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.textContent = message;
+      
+      // Style the notification
+      notification.style.position = 'fixed';
+      notification.style.bottom = '20px';
+      notification.style.left = '50%';
+      notification.style.transform = 'translateX(-50%)';
+      notification.style.padding = '15px 25px';
+      notification.style.borderRadius = '5px';
+      notification.style.color = 'white';
+      notification.style.boxShadow = '0 4px 8px rgba(0,0,0,0.2)';
+      notification.style.zIndex = '1000';
+      notification.style.animation = 'slideIn 0.3s ease-out';
+      
+      // Set background color based on type
+      if (type === 'success') {
+        notification.style.backgroundColor = '#28a745';
+      } else if (type === 'error') {
+        notification.style.backgroundColor = '#dc3545';
+      } else {
+        notification.style.backgroundColor = '#17a2b8';
+      }
+      
+      document.body.appendChild(notification);
+      
+      // Remove after 3 seconds
+      setTimeout(() => {
+        notification.style.animation = 'fadeOut 0.5s ease-out';
+        setTimeout(() => {
+          notification.remove();
+        }, 500);
+      }, 3000);
+    }
+    
+    // Add keypress event for custom allergy input
+    document.getElementById('customAllergy')?.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        addCustomAllergy();
+      }
+    });
+  </script>
+  
+  <style>
+    @keyframes slideIn {
+      from { transform: translate(-50%, 100%); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    
+    .allergy-warning {
+      background-color: #fff3cd;
+      color: #856404;
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin: 5px 0;
+      font-size: 13px;
+      border-left: 4px solid #ffc107;
+    }
+    
+    .allergy-safe {
+      background-color: #d4edda;
+      color: #155724;
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin: 5px 0;
+      font-size: 13px;
+      border-left: 4px solid #28a745;
+    }
+    
+    .form-check {
+      margin: 5px 0;
+    }
+    
+    .form-check-label {
+      cursor: pointer;
+    }
+    
+    .form-check-input {
+      cursor: pointer;
+    }
+  </style>
+</body>
+</html>

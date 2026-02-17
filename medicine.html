@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nearby Medicine Availability</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #1E90FF; /* Blue background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #003366;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-size: 16px;
+            display: block;
+            margin-top: 10px;
+            text-align: left;
+            color: #003366;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #1E90FF; /* Blue button */
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            margin-top: 20px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 👋 Personalized Greeting -->
+        <div class="greeting" id="greeting" style="display: none; background: linear-gradient(135deg, #28a745, #20c997); padding: 10px; margin-bottom: 20px; border-radius: 8px; color: white; font-weight: bold; text-align: center;">
+          Hello <span class="username" id="username">User</span>! 👋 Welcome to our Medicine Store
+        </div>
+        
+        <h1>Medicine Availability</h1>
+
+        <label for="medicine">Medicine Name:</label>
+        <input type="text" id="medicine" placeholder="Enter medicine name">
+
+        <label for="location">Your Location:</label>
+        <input type="text" id="location" placeholder="Enter your city or pincode">
+
+        <button onclick="goToKit()">Check Availability</button>
+    </div>
+
+    <script>
+        async function goToKit() {
+            let medicine = document.getElementById('medicine').value.trim();
+            let location = document.getElementById('location').value.trim();
+
+            if (!medicine || !location) {
+                alert("⚠️ Please enter both medicine name and location.");
+                return;
+            }
+
+            try {
+                // Check medicine availability
+                const response = await fetch('/api/check-availability', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ medicine, location })
+                });
+
+                const result = await response.json();
+
+                if (result.available) {
+                    // Medicine is available
+                    alert(`✅ ${result.message}\n\n📍 City: ${result.city.name}, ${result.city.state}\n⏰ Delivery Time: ${result.delivery_time}\n🏥 Pharmacies: ${result.pharmacy_count}\n\nRedirecting to order page...`);
+                    window.location.href = "kit.html?medicine=" + encodeURIComponent(medicine) + "&location=" + encodeURIComponent(location);
+                } else {
+                    // Medicine is not available
+                    let message = `❌ ${result.message}`;
+                    if (result.city) {
+                        message += `\n\n📍 City: ${result.city.name}, ${result.city.state}`;
+                        if (result.reason) {
+                            message += `\n📝 Reason: ${result.reason}`;
+                        }
+                    } else {
+                        message += `\n\n💡 Please try a different location or check the spelling.`;
+                    }
+                    alert(message);
+                }
+            } catch (error) {
+                console.error('Error checking availability:', error);
+                alert("❌ Error checking medicine availability. Please try again.");
+            }
+        }
+
+        // Load available medicines for autocomplete
+        async function loadMedicines() {
+            try {
+                const response = await fetch('/api/medicines');
+                const medicines = await response.json();
+                
+                // Create datalist for autocomplete
+                const datalist = document.createElement('datalist');
+                datalist.id = 'medicineList';
+                
+                medicines.forEach(medicine => {
+                    const option = document.createElement('option');
+                    // Extract medicine name from object
+                    option.value = medicine.name || medicine;
+                    datalist.appendChild(option);
+                });
+                
+                document.body.appendChild(datalist);
+                document.getElementById('medicine').setAttribute('list', 'medicineList');
+                console.log('✅ Medicines loaded:', medicines.length);
+            } catch (error) {
+                console.error('Error loading medicines:', error);
+            }
+        }
+
+        // Load available cities for autocomplete
+        async function loadCities() {
+            try {
+                const response = await fetch('/api/cities');
+                const cities = await response.json();
+                
+                // Create datalist for autocomplete
+                const datalist = document.createElement('datalist');
+                datalist.id = 'cityList';
+                
+                cities.forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city.name;
+                    option.textContent = `${city.name}, ${city.state}`;
+                    datalist.appendChild(option);
+                });
+                
+                document.body.appendChild(datalist);
+                document.getElementById('location').setAttribute('list', 'cityList');
+            } catch (error) {
+                console.error('Error loading cities:', error);
+            }
+        }
+
+        // 👋 Personalized Greeting
+        function showPersonalizedGreeting() {
+            // Check if username is stored in localStorage
+            const storedUser = localStorage.getItem('currentUser');
+            if (storedUser) {
+                document.getElementById('username').textContent = storedUser;
+                document.getElementById('greeting').style.display = 'block';
+            }
+        }
+
+        // Show greeting when page loads
+        window.onload = function() {
+            showPersonalizedGreeting();
+            loadMedicines();
+            loadCities();
+        };
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siddha Medicine - Medicine Tracker</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* Header styles */
+    .bg-blue-600 {
+      background-color: #2563eb;
+    }
+    
+    .bg-gradient-to-r {
+      background-image: linear-gradient(to right, var(--tw-gradient-stops));
+    }
+    
+    .from-green-500 {
+      --tw-gradient-from: #10b981;
+      --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgba(16, 185, 129, 0));
+    }
+    
+    .to-green-400 {
+      --tw-gradient-to: #34d399;
+    }
+    
+    .greeting {
+      background: linear-gradient(135deg, #28a745, #20c997);
+      padding: 15px;
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .allergy-warning {
+      display: none;
+      background-color: #fff3cd;
+      color: #856404;
+      padding: 10px;
+      border-radius: 5px;
+      margin: 10px 0;
+      border: 1px solid #ffeeba;
+      font-size: 14px;
+      position: relative;
+      z-index: 10;
+    }
+    
+    .allergy-warning.show, .allergy-safe.show {
+      display: block;
+    }
+    
+    .warning-icon {
+      color: #ffc107;
+      margin-right: 5px;
+    }
+    
+    .allergy-safe {
+      display: none;
+      background-color: #d4edda;
+      color: #155724;
+      padding: 10px;
+      border-radius: 5px;
+      margin: 10px 0;
+      border: 1px solid #c3e6cb;
+      font-size: 14px;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #007BFF;
+      margin: 0;
+      padding-bottom: 80px;
+      color: white;
+    }
+
+    header {
+      background-color: #004a99;
+      padding: 18px;
+      font-size: 26px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    .greeting {
+      background: linear-gradient(135deg, #28a745, #20c997);
+      padding: 15px;
+      margin: 0;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      animation: slideDown 0.5s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .siddha-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+      border: 1px solid #e2e8f0;
+    }
+    .siddha-card:hover {
+      transform: translateY(-5px);
+    }
+    .siddha-img {
+      height: 200px;
+      object-fit: cover;
+      width: 100%;
+    }
+    .siddha-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #3b82f6;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .btn-primary {
+      background-color: #3b82f6;
+      color: white;
+      padding: 8px 20px;
+      border-radius: 25px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-align: center;
+      display: inline-block;
+      text-decoration: none;
+    }
+    
+    .btn-primary:hover {
+      background-color: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .search-bar {
+      padding: 15px;
+      background: linear-gradient(to right, #ffffff, #e9e9e9);
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      outline: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      transition: 0.3s;
+    }
+    
+    .search-bar input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.2);
+    }
+    
+    .categories-nav {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    
+    .categories-nav::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .category-tab {
+      flex: 0 0 auto;
+      padding: 8px 16px;
+      background: white;
+      border-radius: 20px;
+      color: #333;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+    
+    .category-tab.active,
+    .category-tab:hover {
+      background: #3b82f6;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="bg-blue-600 text-white py-3 px-4 shadow-md">
+    <div class="flex items-center justify-center">
+      <h1 class="text-xl font-bold">Shop Medicine</h1>
+    </div>
+  </div>
+  
+  <!-- 👋 Personalized Greeting -->
+  <div class="greeting" id="greeting" style="display: none;">
+    Hello <span class="username" id="username">User</span>! 👋 Welcome to our Medicine Store
+  </div>
+
+  <div class="container mx-auto px-4 py-4">
+    <!-- Back to Categories Button -->
+    <div class="text-right mb-4">
+      <a href="category.html" class="inline-block bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-6 rounded-full shadow-md transition duration-300 ease-in-out transform hover:-translate-y-1">
+        Back to Categories
+      </a>
+    </div>
+    
+    <!-- Categories Navigation -->
+    <div class="categories-nav mt-4 flex overflow-x-auto pb-2">
+      <a href="#" class="category-tab active">All</a>
+      <a href="#" class="category-tab">Immunity</a>
+      <a href="#" class="category-tab">Digestive</a>
+      <a href="#" class="category-tab">Pain Relief</a>
+      <a href="#" class="category-tab">Skin Care</a>
+      <a href="#" class="category-tab">Energy</a>
+      <a href="#" class="category-tab">Women's Health</a>
+      <a href="#" class="category-tab">Men's Health</a>
+    </div>
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-800">Siddha Medicines</h1>
+      <div class="flex items-center mt-2 md:mt-0 gap-2">
+              <a href="diet.html" class="bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-4 rounded-full shadow-md transition duration-300 ease-in-out transform hover:-translate-y-1 flex items-center">
+          <i data-lucide="heart" class="w-4 h-4 mr-2"></i>
+          Diet Plan
+        </a>
+      </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="bg-white p-4 rounded-lg shadow-md mb-6">
+      <div class="flex flex-col md:flex-row items-center gap-4">
+        <!-- Search Bar -->
+        <div class="relative flex-1 w-full">
+          <input type="text" 
+                 placeholder="Search for medicines & wellness products..." 
+                 class="w-full pl-4 pr-10 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <i data-lucide="search" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+        </div>
+        
+        <!-- Category Filter -->
+        <select class="bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option>All Categories</option>
+          <option>Immunity Boosters</option>
+          <option>Digestive Health</option>
+          <option>Joint Care</option>
+          <option>Respiratory Care</option>
+          <option>Skin Care</option>
+          <option>Women's Health</option>
+          <option>Men's Health</option>
+        </select>
+        
+        <!-- Sort By -->
+        <select class="bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option>Sort By: Relevance</option>
+          <option>Price: Low to High</option>
+          <option>Price: High to Low</option>
+          <option>Popularity</option>
+          <option>Newest First</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Medicine Grid -->
+    <style>
+      .siddha-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        background: white;
+      }
+      .siddha-card:hover {
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        transform: translateY(-3px);
+      }
+      .siddha-img {
+        height: 200px;
+        width: 100%;
+        object-fit: contain;
+        background: #f9fafb;
+        padding: 10px;
+      }
+      .siddha-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #3b82f6;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .btn-primary {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .btn-primary:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+      }
+      .btn-outline {
+        border: 1px solid #3b82f6;
+        color: #3b82f6;
+        background: white;
+      }
+      .btn-outline:hover {
+        background: #f0f7ff;
+      }
+    </style>
+    
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+      <!-- Medicine 1-50 will be dynamically generated -->
+      <script>
+        const siddhaMedicines = [
+          { name: 'Amukkara Chooranam', price: 120, image: 'https://www.allherbs.com/cdn/shop/files/amukkara_chooranam.png?v=1747303589', tag: 'Bestseller', desc: 'Boosts immunity and energy levels' },
+          { name: 'Nilavembu Kudineer', price: 150, image: 'https://5.imimg.com/data5/LO/PU/KO/SELLER-103174866/nilavem-250x250.png', tag: 'Immunity', desc: 'For fever, cold and immunity' },
+          { name: 'Chyavanaprash', price: 250, image: 'http://rukmini1.flixcart.com/image/300/300/kfbfr0w0/ayurvedic/r/g/e/350-chyavanaprash-enrich-with-saffron-travancore-ayurveda-original-imafvt94mtghgsgg.jpeg', tag: 'Popular', desc: 'Rejuvenating tonic for vitality' },
+          { name: 'Kabasura Kudineer', price: 180, image: 'https://images.apollo247.in/pub/media/catalog/product/k/a/kab0091_4.jpg', tag: 'Immunity', desc: 'Boosts respiratory health' },
+          { name: 'Aswagandhadi Lehyam', price: 200, image: 'https://m.media-amazon.com/images/S/aplus-media/sc/2eda2219-17e6-4403-b2ca-fe69e5c57666.__CR0,0,970,600_PT0_SX970_V1___.png', tag: 'Energy', desc: 'Enhances strength and stamina' },
+          { name: 'Thiriphala Chooranam', price: 130, image: 'https://m.media-amazon.com/images/I/71LZrNFn0eL._SL1500_.jpg', tag: 'Digestive', desc: 'Natural detox and digestion aid' },
+          { name: 'Vilvadi Gulika', price: 175, image: 'https://cdn.shopify.com/s/files/1/0275/1315/9782/products/Vilwadi-Gulika-Tablet.png?v=1608187152', tag: 'Digestive', desc: 'For digestive disorders' },
+          { name: 'Dasamoola Kashayam', price: 220, image: 'https://www.zipeit.com/admin/docs/products/images_full/avp-dasamoolam-kashayam-200-ml_FrontImage_710.png', tag: 'Pain Relief', desc: 'For joint and muscle pain' },
+          { name: 'Brahmi Ghritam', price: 195, image: 'https://www.la-boutique-bio.com/images/Brahmi_ghritam.jpg?osCsid=b943d59568c7c2729fa1681d91539032', tag: 'Brain', desc: 'Enhances memory and concentration' },
+          { name: 'Eladi Thailam', price: 160, image: 'https://ayurvedaforall.co.uk/wp-content/uploads/2021/05/ELADI-THAILAM.jpg', tag: 'Skin', desc: 'For skin health and glow' },
+          { name: 'Gandhaka Rasayanam', price: 210, image: 'https://shop.sdpayurveda.com/wp-content/uploads/Gandhaka-Rasayana-1.png', tag: 'Immunity', desc: 'Boosts immunity and skin health' },
+          { name: 'Kumaryasavam', price: 230, image: 'https://ayurvedadom.com/sites/default/files/imagecache/product_zoom/kumaryasavam.png', tag: 'Women', desc: 'For female reproductive health' },
+          { name: 'Lakshadi Thailam', price: 170, image: 'https://tse3.mm.bing.net/th/id/OIP.8FbXNBHOCmqJ01AlPJiVawHaEo?pid=Api&P=0&h=180', tag: 'Hair', desc: 'Promotes hair growth' },
+          { name: 'Maharasnadi Kashayam', price: 240, image: 'https://tse1.mm.bing.net/th/id/OIP.MLie0C6JWWHhJ7h1Bj6VIgHaHa?pid=Api&P=0&w=300&h=300', tag: 'Pain Relief', desc: 'For arthritis and joint pain' },
+          { name: 'Narasimha Rasayanam', price: 260, image: 'https://thedesifood.com/media/Pankajakasthuri-Narasimha-Rasayanam-500-g-3.webp', tag: 'Energy', desc: 'Boosts energy and vitality' },
+          { name: 'Punarnavadi Kashayam', price: 190, image: 'https://5.imimg.com/data5/KJ/MM/MY-33197759/punarnavadi-kashayam-1000x1000.jpg', tag: 'Kidney', desc: 'Supports kidney function' },
+          { name: 'Saraswatharishtam', price: 210, image: 'https://ayurdhama.com/wp-content/uploads/2021/01/Saraswatharista-with-gold-2.jpg', tag: 'Brain', desc: 'Enhances memory and focus' },
+          { name: 'Sukumara Ghritam', price: 230, image: 'https://cdn.shopify.com/s/files/1/1857/6931/products/laEnzkJg2S_1200x.jpg?v=1622615846', tag: 'Digestive', desc: 'For digestive health' },
+          { name: 'Vasanthakusumakaram', price: 280, image: 'https://m.media-amazon.com/images/S/aplus-media-library-service-media/7be7cacb-a703-493a-9d31-d515722b20ee.__CR0,0,970,600_PT0_SX970_V1___.jpg', tag: 'Rejuvenation', desc: 'Anti-aging and rejuvenation' },
+          { name: 'Yogaraja Guggulu', price: 200, image: 'https://tse3.mm.bing.net/th/id/OIP.feAcBsK62dkAbkP7drnJJgHaHa?pid=Api&P=0&h=180', tag: 'Joints', desc: 'For joint and muscle health' },
+          { name: 'Amruthotharam Kashayam', price: 220, image: 'https://allherbs.com/cdn/shop/articles/amruthotharam_kashayam.png?v=1747982452', tag: 'Fever', desc: 'For fever and infections' },
+          { name: 'Aragwadharishtam', price: 195, image: 'https://shop.aryavaidyasala.com/pub/media/catalog/product/f/g/fga006-aragwadharishtam_1.png', tag: 'Skin', desc: 'For skin disorders' },
+          { name: 'Avipathi Chooranam', price: 150, image: 'https://www.ayurcentralonline.com/wp-content/uploads/2023/04/avipathi.jpg', tag: 'Digestive', desc: 'For acidity and digestion' },
+          { name: 'Balarishtam', price: 210, image: 'https://tse2.mm.bing.net/th/id/OIP.1dKZ82h6PEw3ACw7ibo8SAHaHa?pid=Api&P=0&h=180', tag: 'Energy', desc: 'Boosts energy and immunity' },
+          { name: 'Chandanasavam', price: 230, image: 'https://www.bigbasket.com/media/uploads/p/l/40206155_1-kerala-ayurveda-chandanasavam.jpg', tag: 'Urinary', desc: 'For urinary health' },
+          { name: 'Dhanwantharam Gulika', price: 180, image: 'https://static.wixstatic.com/media/f0fde0_a41f64b540974d36ae84e0a6eba3775e~mv2.png/v1/fill/w_980,h_980,al_c,q_90,usm_0.66_1.00_0.01,enc_auto/f0fde0_a41f64b540974d36ae84e0a6eba3775e~mv2.png', tag: 'Pain Relief', desc: 'For pain and inflammation' },
+          { name: 'Drakshadi Kashayam', price: 195, image: 'https://www.ayurvikalp.com/upload/product/zoomimage/Vaidyaratnam%20Ayurvedic,%20Drakshadi%20Kashayam,%20200%20ml.jpg', tag: 'Digestive', desc: 'For digestive health' },
+          { name: 'Elakanadi Kashayam', price: 210, image: 'https://ayurvedaforall.co.uk/wp-content/uploads/2021/04/Elakanadi-Kashayam-1-Vaidyaratnam-Ayurvedaforall.png', tag: 'Respiratory', desc: 'For respiratory health' },
+          { name: 'Guluchyadi Kashayam', price: 200, image: 'https://www.ayurplan.com/wp-content/uploads/2023/11/guluchyadi-kashayam-by-kottakkal-arya-vaidya-sala-600x600.jpg', tag: 'Fever', desc: 'For fever and infections' },
+          { name: 'Indukantham Kashayam', price: 220, image: 'https://meds.myupchar.com/11898/arya-vaidya-sala-kottakkal-indukantam-kashayam-in-hindi-36751861-71166.jpg', tag: 'Digestive', desc: 'For digestive disorders' },
+          { name: 'Jeerakarishtam', price: 240, image: 'https://m.media-amazon.com/images/S/aplus-media-library-service-media/14ce6b77-9411-4b93-ac02-fb771413789d.__CR0,0,970,600_PT0_SX970_V1___.png', tag: 'Postnatal', desc: 'For postnatal care' },
+          { name: 'Kanchanara Guggulu', price: 190, image: 'https://cdn.shopify.com/s/files/1/0133/6301/9833/products/Kanchanara_1000_Guggulu_Web_1_250x250@2x.jpg?v=1573034000', tag: 'Thyroid', desc: 'For thyroid health' },
+          { name: 'Khadiradi Kashayam', price: 210, image: 'https://ayurvedaalasource.fr/wp-content/uploads/2022/07/VARANADI-Kashayam.jpg', tag: 'Throat', desc: 'For throat and voice' },
+          { name: 'Kooshmanda Rasayanam', price: 270, image: 'https://tse2.mm.bing.net/th/id/OIP.z4uzDOMxEoBE-JptqGnywAHaPD?pid=Api&P=0&h=180', tag: 'Rejuvenation', desc: 'Rejuvenating tonic' },
+          { name: 'Kutajaghana Vati', price: 180, image: 'http://lifeavedahealth.com/cdn/shop/files/slide-1_5fd74406-53cc-459b-bcb3-e607a9eb81a8.jpg?v=1714468244', tag: 'Digestive', desc: 'For diarrhea and IBS' },
+          { name: 'Lashunadi Vati', price: 170, image: 'https://tse2.mm.bing.net/th/id/OIP.z4PFBNlzhzTDhZyjumnkrwAAAA?pid=Api&P=0&h=180', tag: 'Cholesterol', desc: 'For cholesterol' },
+          { name: 'Madhusnuhi Rasayanam', price: 250, image: 'https://pentacare.in/assets/images/products/241122075758.webp', tag: 'Diabetes', desc: 'For blood sugar control' },
+          { name: 'Manjishtadi Kashayam', price: 230, image: 'https://tse2.mm.bing.net/th/id/OIP.3FOKXe0xJGvAHoYYIXSrYgAAAA?pid=Api&P=0&h=180', tag: 'Skin', desc: 'For skin health' },
+          { name: 'Nagaradi Kashayam', price: 210, image: 'https://vaidyaratnamstore.com/storage/products/hUMx6NCnqId2UCimKpoTKGqufvsZxW3KgZVf8Psa.png', tag: 'Fever', desc: 'For fever and cold' },
+          { name: 'Nimbamrithadi Eranda Thailam', price: 260, image: 'https://www.vaidyaherbals.com/cdn/shop/products/nimbamrithadi_eranda_thailam_1.jpg', tag: 'Skin', desc: 'For skin conditions' },
+          { name: 'Pippalyasavam', price: 240, image: 'https://www.vaidyaherbals.com/cdn/shop/products/pippalyasavam_1.jpg', tag: 'Digestive', desc: 'Digestive tonic' },
+          { name: 'Punarnavasavam', price: 220, image: 'https://www.vaidyaherbals.com/cdn/shop/products/punarnavasavam_1.jpg', tag: 'Kidney', desc: 'For kidney health' },
+          { name: 'Rajapravartini Vati', price: 190, image: 'https://www.vaidyaherbals.com/cdn/shop/products/rajapravartini_vati_1.jpg', tag: 'Women', desc: 'For menstrual health' },
+          { name: 'Rasnadi Kashayam', price: 230, image: 'https://www.vaidyaherbals.com/cdn/shop/products/rasnadi_kashayam_1.jpg', tag: 'Pain Relief', desc: 'For joint pain' },
+          { name: 'Sahacharadi Kashayam', price: 250, image: 'https://www.vaidyaherbals.com/cdn/shop/products/sahacharadi_kashayam_1.jpg', tag: 'Nerves', desc: 'For nervous system' },
+          { name: 'Saptasaram Kashayam', price: 240, image: 'https://www.vaidyaherbals.com/cdn/shop/products/saptasaram_kashayam_1.jpg', tag: 'Nerves', desc: 'For nervous disorders' },
+          { name: 'Shaddharanam Chooranam', price: 180, image: 'https://www.vaidyaherbals.com/cdn/shop/products/shaddharanam_choornam_1.jpg', tag: 'Digestive', desc: 'For digestive health' },
+          { name: 'Shilajitwadi Lauham', price: 290, image: 'https://www.vaidyaherbals.com/cdn/shop/products/shilajitwadi_lauham_1.jpg', tag: 'Energy', desc: 'Energy booster' },
+          { name: 'Sukumara Ghritam', price: 270, image: 'https://www.vaidyaherbals.com/cdn/shop/products/sukumara_ghritam_2.jpg', tag: 'Digestive', desc: 'For digestive health' },
+          { name: 'Thriphala Guggulu', price: 200, image: 'https://www.vaidyaherbals.com/cdn/shop/products/thriphala_guggulu_1.jpg', tag: 'Detox', desc: 'Detoxification' },
+          { name: 'Varanadi Kashayam', price: 230, image: 'https://www.vaidyaherbals.com/cdn/shop/products/varanadi_kashayam_1.jpg', tag: 'Pain Relief', desc: 'For joint pain' },
+          { name: 'Vasaguluchyadi Kashayam', price: 210, image: 'https://www.vaidyaherbals.com/cdn/shop/products/vasaguluchyadi_kashayam_1.jpg', tag: 'Respiratory', desc: 'For respiratory health' },
+          { name: 'Vilwadi Gulika', price: 180, image: 'https://www.vaidyaherbals.com/cdn/shop/products/vilwadi_gulika_2.jpg', tag: 'Digestive', desc: 'For digestive issues' },
+          { name: 'Yashtimadhu Ghritam', price: 260, image: 'https://www.vaidyaherbals.com/cdn/shop/products/yashtimadhu_ghritam_1.jpg', tag: 'Skin', desc: 'For skin health' },
+          { name: 'Yogaraja Guggulu', price: 220, image: 'https://www.vaidyaherbals.com/cdn/shop/products/yogaraja_guggulu_2.jpg', tag: 'Joints', desc: 'For joint health' }
+        ];
+
+        const medicineGrid = document.querySelector('.grid');
+        
+        siddhaMedicines.forEach((medicine, index) => {
+          const card = document.createElement('div');
+          card.className = 'siddha-card group';
+          card.innerHTML = `
+            <div class="relative">
+              <img src="${medicine.image}" 
+                   alt="${medicine.name}" 
+                   class="siddha-img">
+              ${medicine.tag ? `<span class="siddha-badge" style="background-color: ${
+                medicine.tag === 'Bestseller' ? '#3b82f6' : 
+                medicine.tag === 'Popular' ? '#F59E0B' :
+                medicine.tag === 'New' ? '#10B981' : '#6B7280'
+              }">${medicine.tag}</span>` : ''}
+            </div>
+            <div class="p-4">
+              <div class="flex justify-between items-start mb-2">
+                <h3 class="text-sm font-medium text-gray-800 line-clamp-2 h-10">${medicine.name}</h3>
+                <span class="text-green-600 text-xs font-medium">In Stock</span>
+              </div>
+              <p class="text-xs text-gray-500 mb-3 line-clamp-2 h-10">${medicine.desc}</p>
+              <div class="flex items-center justify-between">
+                <span class="text-base font-bold text-gray-900">₹${medicine.price}</span>
+                <div class="flex gap-1">
+                  <button class="btn-outline px-2 py-1 text-xs">
+                    <i data-lucide="heart" class="w-3 h-3"></i>
+                  </button>
+                  <button class="add-to-cart btn-primary px-3 py-1 text-sm">
+                    <i data-lucide="plus" class="w-3 h-3 mr-1"></i>
+                    Add
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+          medicineGrid.appendChild(card);
+        });
+
+        // Re-initialize Lucide icons after adding dynamic content
+        lucide.createIcons();
+      </script>
+    </div>
+  </div>
+  
+  <script>
+    // Show allergy warning by default
+    document.addEventListener('DOMContentLoaded', function() {
+      // Show allergy warning after page loads
+      setTimeout(() => {
+        document.getElementById('allergyWarning').classList.add('show');
+      }, 1000);
+      
+      // Show personalized greeting
+      showPersonalizedGreeting();
+    });
+
+    // 👋 Personalized Greeting
+    function showPersonalizedGreeting() {
+      console.log('🔍 Checking for personalized greeting...');
+      
+      // Get username from URL parameters first
+      const urlParams = new URLSearchParams(window.location.search);
+      const usernameFromUrl = urlParams.get('username');
+      
+      // Then check localStorage
+      const usernameFromStorage = localStorage.getItem('currentUser');
+      
+      // Default username if none found
+      const defaultUsername = 'User';
+      
+      // Priority: URL param > localStorage > default
+      let usernameToShow = usernameFromUrl || usernameFromStorage || defaultUsername;
+      
+      if (usernameToShow) {
+        // Show greeting with username
+        document.getElementById('username').textContent = usernameToShow;
+        document.getElementById('greeting').style.display = 'block';
+        
+        // Store username in localStorage for future use
+        localStorage.setItem('currentUser', usernameToShow);
+        
+        console.log('✅ Greeting displayed for:', usernameToShow);
+      } else {
+        console.log('❌ No username found, greeting hidden');
+        document.getElementById('greeting').style.display = 'none';
+      }
+    }
+    
+    // Initialize Lucide icons
+    lucide.createIcons();
+    
+    // Add to cart functionality
+    $(document).ready(function() {
+      $('button').on('click', function() {
+        const medicineName = $(this).closest('.siddha-card').find('h3').text();
+        // Add to cart logic here
+        console.log(`Added ${medicineName} to cart`);
+        
+        // Show success message
+        const toast = $(`
+          <div class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center">
+            <i data-lucide="check-circle" class="w-5 h-5 mr-2"></i>
+            Added ${medicineName} to cart
+          </div>
+        `);
+        $('body').append(toast);
+        lucide.createIcons();
+        
+        // Remove toast after 3 seconds
+        setTimeout(() => {
+          toast.fadeOut(300, function() { $(this).remove(); });
+        }, 3000);
+      });
+    });
+  </script>
+</body>
+</html>

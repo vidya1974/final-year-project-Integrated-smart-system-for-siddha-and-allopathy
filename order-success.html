@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Success</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background-color: #1174a5; /* Blue background */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+    }
+
+    .success-box {
+      background: #ffffff; /* White box */
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      max-width: 400px;
+    }
+
+    .success-box img {
+      width: 100px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      color: #1e3a8a; /* Dark Blue text */
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #333;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 20px;
+      background-color: #1d4ed8; /* Blue button */
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button:hover {
+      background-color: #0f3ea0; /* Darker blue on hover */
+    }
+  </style>
+</head>
+<body>
+
+  <div class="success-box">
+    <img src="https://cdn-icons-png.flaticon.com/512/845/845646.png" alt="Success Tick">
+    <h1>Order Placed Successfully!</h1>
+    <p>Thank you for your order. We will deliver it soon.</p>
+    <button id="shopMoreBtn">Shop More</button>
+  </div>
+
+  <script>
+    document.getElementById("shopMoreBtn").addEventListener("click", function() {
+      window.location.href = "category.html"; // go back to category page
+    });
+  </script>
+
+</body>
+</html>

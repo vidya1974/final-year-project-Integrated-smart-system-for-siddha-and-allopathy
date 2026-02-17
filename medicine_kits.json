@@ -1,0 +1,497 @@
+{
+  "users": {
+    "1": {
+      "userId": "1",
+      "username": "Default User",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "firstAid",
+          "kitName": "First Aid Kit",
+          "quantity": 1,
+          "details": "Standard first aid kit for home use",
+          "status": "requested",
+          "requestDate": "2024-01-15",
+          "deliveryDate": "2024-01-16",
+          "notes": "",
+          "createdAt": "2024-01-15T10:30:00.000Z"
+        },
+        {
+          "id": 2,
+          "kitType": "fever",
+          "kitName": "Fever Kit",
+          "quantity": 6,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-24",
+          "deliveryDate": "2025-10-26",
+          "notes": "",
+          "createdAt": "2025-10-24T04:47:22.617Z"
+        }
+      ],
+      "nextKitId": 3
+    },
+    "3": {
+      "userId": 3,
+      "username": "User 3",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "fever",
+          "kitName": "Fever Kit",
+          "quantity": 6,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-11-06",
+          "deliveryDate": "2025-11-08",
+          "notes": "",
+          "createdAt": "2025-11-06T18:36:28.779Z"
+        },
+        {
+          "id": 2,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 3,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2026-01-07",
+          "deliveryDate": "2026-01-09",
+          "notes": "",
+          "createdAt": "2026-01-07T07:24:35.451Z"
+        },
+        {
+          "id": 3,
+          "kitType": "fever",
+          "kitName": "Fever Kit",
+          "quantity": 5,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2026-01-07",
+          "deliveryDate": "2026-01-09",
+          "notes": "",
+          "createdAt": "2026-01-07T08:56:56.864Z"
+        },
+        {
+          "id": 4,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 4,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2026-02-03",
+          "deliveryDate": "2026-02-05",
+          "notes": "",
+          "createdAt": "2026-02-03T14:28:22.937Z"
+        }
+      ],
+      "nextKitId": 5
+    },
+    "15": {
+      "userId": 15,
+      "username": "User 15",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 5,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-25",
+          "deliveryDate": "2025-10-27",
+          "notes": "",
+          "createdAt": "2025-10-25T03:18:02.132Z"
+        },
+        {
+          "id": 2,
+          "kitType": "cough",
+          "kitName": "Cough & Cold Kit",
+          "quantity": 5,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-25",
+          "deliveryDate": "2025-10-27",
+          "notes": "",
+          "createdAt": "2025-10-25T03:19:07.819Z"
+        },
+        {
+          "id": 3,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 6,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-25",
+          "deliveryDate": "2025-10-27",
+          "notes": "",
+          "createdAt": "2025-10-25T03:19:20.427Z"
+        },
+        {
+          "id": 4,
+          "kitType": "fever",
+          "kitName": "Fever Kit",
+          "quantity": 4,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-25",
+          "deliveryDate": "2025-10-27",
+          "notes": "",
+          "createdAt": "2025-10-25T15:50:21.182Z"
+        },
+        {
+          "id": 5,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 5,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-26",
+          "deliveryDate": "2025-10-28",
+          "notes": "",
+          "createdAt": "2025-10-26T06:49:24.058Z"
+        }
+      ],
+      "nextKitId": 6
+    },
+    "16": {
+      "userId": 16,
+      "username": "User 16",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "firstAid",
+          "kitName": "First Aid Kit",
+          "quantity": 4,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-23",
+          "deliveryDate": "2025-10-25",
+          "notes": "",
+          "createdAt": "2025-10-23T15:37:50.351Z"
+        }
+      ],
+      "nextKitId": 2
+    },
+    "17": {
+      "userId": 17,
+      "username": "User 17",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "infection",
+          "kitName": "Infection Prevention Kit",
+          "quantity": 4,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-23",
+          "deliveryDate": "2025-10-25",
+          "notes": "",
+          "createdAt": "2025-10-23T15:46:51.684Z"
+        },
+        {
+          "id": 2,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 46,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-26",
+          "deliveryDate": "2025-10-28",
+          "notes": "",
+          "createdAt": "2025-10-26T06:56:50.236Z"
+        },
+        {
+          "id": 3,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 6,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-26",
+          "deliveryDate": "2025-10-28",
+          "notes": "",
+          "createdAt": "2025-10-26T07:30:00.559Z"
+        }
+      ],
+      "nextKitId": 4
+    },
+    "18": {
+      "userId": 18,
+      "username": "User 18",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "diabetes",
+          "kitName": "Diabetes Care Kit",
+          "quantity": 5,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-23",
+          "deliveryDate": "2025-10-25",
+          "notes": "",
+          "createdAt": "2025-10-23T16:04:54.864Z"
+        }
+      ],
+      "nextKitId": 2
+    },
+    "19": {
+      "userId": 19,
+      "username": "User 19",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 4,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-23",
+          "deliveryDate": "2025-10-25",
+          "notes": "",
+          "createdAt": "2025-10-23T16:24:51.392Z"
+        },
+        {
+          "id": 2,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 5,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-23",
+          "deliveryDate": "2025-10-25",
+          "notes": "",
+          "createdAt": "2025-10-23T16:27:17.178Z"
+        },
+        {
+          "id": 3,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 5,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-23",
+          "deliveryDate": "2025-10-25",
+          "notes": "",
+          "createdAt": "2025-10-23T16:40:51.839Z"
+        },
+        {
+          "id": 4,
+          "kitType": "firstAid",
+          "kitName": "First Aid Kit",
+          "quantity": 1,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-24",
+          "deliveryDate": "2025-10-26",
+          "notes": "",
+          "createdAt": "2025-10-24T04:48:01.645Z"
+        }
+      ],
+      "nextKitId": 5
+    },
+    "20": {
+      "userId": 20,
+      "username": "User 20",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 6,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-24",
+          "deliveryDate": "2025-10-26",
+          "notes": "",
+          "createdAt": "2025-10-24T04:53:17.389Z"
+        }
+      ],
+      "nextKitId": 2
+    },
+    "21": {
+      "userId": 21,
+      "username": "User 21",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "diabetes",
+          "kitName": "Diabetes Care Kit",
+          "quantity": 2,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-24",
+          "deliveryDate": "2025-10-26",
+          "notes": "",
+          "createdAt": "2025-10-24T16:42:09.460Z"
+        },
+        {
+          "id": 2,
+          "kitType": "fever",
+          "kitName": "Fever Kit",
+          "quantity": 3,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-25",
+          "deliveryDate": "2025-10-27",
+          "notes": "",
+          "createdAt": "2025-10-25T03:07:23.447Z"
+        }
+      ],
+      "nextKitId": 3
+    },
+    "22": {
+      "userId": 22,
+      "username": "User 22",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "infection",
+          "kitName": "Infection Prevention Kit",
+          "quantity": 4,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-28",
+          "deliveryDate": "2025-10-30",
+          "notes": "",
+          "createdAt": "2025-10-28T13:29:51.855Z"
+        }
+      ],
+      "nextKitId": 2
+    },
+    "23": {
+      "userId": 23,
+      "username": "User 23",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "cough",
+          "kitName": "Cough & Cold Kit",
+          "quantity": 5,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-30",
+          "deliveryDate": "2025-11-01",
+          "notes": "",
+          "createdAt": "2025-10-30T16:27:33.580Z"
+        }
+      ],
+      "nextKitId": 2
+    },
+    "24": {
+      "userId": 24,
+      "username": "User 24",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 5,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-31",
+          "deliveryDate": "2025-11-02",
+          "notes": "",
+          "createdAt": "2025-10-31T09:40:25.362Z"
+        },
+        {
+          "id": 2,
+          "kitType": "fever",
+          "kitName": "Fever Kit",
+          "quantity": 6,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-31",
+          "deliveryDate": "2025-11-02",
+          "notes": "",
+          "createdAt": "2025-10-31T13:56:51.915Z"
+        }
+      ],
+      "nextKitId": 3
+    },
+    "26": {
+      "userId": 26,
+      "username": "User 26",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "fever",
+          "kitName": "Fever Kit",
+          "quantity": 13,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-11-07",
+          "deliveryDate": "2025-11-09",
+          "notes": "",
+          "createdAt": "2025-11-07T08:11:50.138Z"
+        }
+      ],
+      "nextKitId": 2
+    }
+  },
+  "globalNextId": 29,
+  "kitTypes": [
+    {
+      "value": "firstAid",
+      "name": "First Aid Kit",
+      "description": "Basic medical supplies for minor injuries",
+      "price": 299
+    },
+    {
+      "value": "fever",
+      "name": "Fever Kit",
+      "description": "Medicines and supplies for fever management",
+      "price": 199
+    },
+    {
+      "value": "covid",
+      "name": "COVID Protection Kit",
+      "description": "Masks, sanitizers, and protective equipment",
+      "price": 399
+    },
+    {
+      "value": "cough",
+      "name": "Cough & Cold Kit",
+      "description": "Medicines for respiratory symptoms",
+      "price": 249
+    },
+    {
+      "value": "infection",
+      "name": "Infection Prevention Kit",
+      "description": "Antiseptics and wound care supplies",
+      "price": 349
+    },
+    {
+      "value": "custom",
+      "name": "Custom Bundle",
+      "description": "Personalized medical kit",
+      "price": 0
+    },
+    {
+      "value": "diabetes",
+      "name": "Diabetes Care Kit",
+      "description": "Supplies for diabetes management",
+      "price": 499
+    },
+    {
+      "value": "travel",
+      "name": "Travel Medical Kit",
+      "description": "Compact kit for travel emergencies",
+      "price": 199
+    },
+    {
+      "value": "other",
+      "name": "Other",
+      "description": "Custom medical requirements",
+      "price": 0
+    }
+  ],
+  "kitStatuses": [
+    "requested",
+    "confirmed",
+    "preparing",
+    "ready",
+    "shipped",
+    "delivered",
+    "cancelled"
+  ]
+}

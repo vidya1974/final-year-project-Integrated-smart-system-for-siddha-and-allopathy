@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test User Deduplication</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .btn {
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            background: #e9ecef;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .user-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            background: white;
+            margin-top: 15px;
+        }
+        .user-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .user-item:last-child {
+            border-bottom: none;
+        }
+        .user-info {
+            flex: 1;
+        }
+        .user-id {
+            font-weight: bold;
+            color: #007BFF;
+        }
+        .login-time {
+            font-size: 0.9em;
+            color: #666;
+        }
+        .test-scenarios {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .scenario {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #007BFF;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Test User Deduplication System</h1>
+        
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" placeholder="Enter username" value="testuser">
+        </div>
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" placeholder="Enter email" value="test@example.com">
+        </div>
+        <div class="form-group">
+            <label for="phone">Phone:</label>
+            <input type="tel" id="phone" placeholder="Enter phone" value="1234567890">
+        </div>
+        <div class="form-group">
+            <label for="age">Age:</label>
+            <input type="number" id="age" placeholder="Enter age" value="25">
+        </div>
+        
+        <button class="btn" onclick="testLogin()">Test Login</button>
+        <button class="btn btn-success" onclick="loadAllUsers()">Load All Users</button>
+        <button class="btn btn-warning" onclick="testSameUser()">Test Same User Login</button>
+        <button class="btn" onclick="clearResults()">Clear Results</button>
+        
+        <div id="result" class="result" style="display: none;"></div>
+        <div id="userList" class="user-list" style="display: none;"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>📋 Test Scenarios</h2>
+        <div class="test-scenarios">
+            <div class="scenario">
+                <h3>🆕 New User</h3>
+                <p>Enter completely new details (new email/username) and click "Test Login". Should create a new user with a new ID.</p>
+            </div>
+            <div class="scenario">
+                <h3>🔄 Existing User (Same Email)</h3>
+                <p>Use the same email as a previous login but different username. Should reuse the existing ID.</p>
+            </div>
+            <div class="scenario">
+                <h3>🔄 Existing User (Same Username)</h3>
+                <p>Use the same username as a previous login but different email. Should reuse the existing ID.</p>
+            </div>
+            <div class="scenario">
+                <h3>🔄 Same User Multiple Times</h3>
+                <p>Click "Test Same User Login" to test the same user logging in multiple times. Should always reuse the same ID.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function testLogin() {
+            const formData = {
+                username: document.getElementById('username').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                age: document.getElementById('age').value
+            };
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                
+                if (result.success) {
+                    if (result.isNewUser) {
+                        resultDiv.className = 'result success';
+                        resultDiv.innerHTML = `
+                            <strong>🎉 New User Created!</strong><br>
+                            <strong>User ID:</strong> ${result.userId}<br>
+                            <strong>Username:</strong> ${result.user.username}<br>
+                            <strong>Email:</strong> ${result.user.email}<br>
+                            <strong>Message:</strong> ${result.message}
+                        `;
+                    } else {
+                        resultDiv.className = 'result info';
+                        resultDiv.innerHTML = `
+                            <strong>👋 Existing User Login!</strong><br>
+                            <strong>User ID:</strong> ${result.userId} (reused)<br>
+                            <strong>Username:</strong> ${result.user.username}<br>
+                            <strong>Email:</strong> ${result.user.email}<br>
+                            <strong>Message:</strong> ${result.message}
+                        `;
+                    }
+                } else {
+                    resultDiv.className = 'result warning';
+                    resultDiv.innerHTML = `<strong>❌ Error:</strong> ${result.message}`;
+                }
+                
+            } catch (error) {
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result warning';
+                resultDiv.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+            }
+        }
+        
+        async function loadAllUsers() {
+            try {
+                const response = await fetch('/api/login-data');
+                const data = await response.json();
+                
+                const userListDiv = document.getElementById('userList');
+                userListDiv.style.display = 'block';
+                
+                if (data.users && data.users.length > 0) {
+                    userListDiv.innerHTML = `
+                        <strong>📊 All Users (${data.users.length} total):</strong>
+                        ${data.users.map(user => `
+                            <div class="user-item">
+                                <div class="user-info">
+                                    <span class="user-id">#${user.id}</span> - 
+                                    <strong>${user.username}</strong> (${user.email}) - 
+                                    ${user.phone} - Age: ${user.age}
+                                </div>
+                                <div class="login-time">${new Date(user.loginTime).toLocaleString()}</div>
+                            </div>
+                        `).join('')}
+                    `;
+                } else {
+                    userListDiv.innerHTML = '<strong>📭 No users found</strong>';
+                }
+                
+            } catch (error) {
+                const userListDiv = document.getElementById('userList');
+                userListDiv.style.display = 'block';
+                userListDiv.innerHTML = `<strong>❌ Error loading users:</strong> ${error.message}`;
+            }
+        }
+        
+        function testSameUser() {
+            // Use the same user data multiple times
+            const sameUserData = {
+                username: "repeateduser",
+                email: "repeated@example.com",
+                phone: "9876543210",
+                age: 30
+            };
+            
+            // Set the form values
+            document.getElementById('username').value = sameUserData.username;
+            document.getElementById('email').value = sameUserData.email;
+            document.getElementById('phone').value = sameUserData.phone;
+            document.getElementById('age').value = sameUserData.age;
+            
+            // Test login
+            testLogin();
+        }
+        
+        function clearResults() {
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('userList').style.display = 'none';
+        }
+        
+        // Load users on page load
+        window.onload = function() {
+            loadAllUsers();
+        };
+    </script>
+</body>
+</html>

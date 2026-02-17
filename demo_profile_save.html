@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Profile Save</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .demo-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .btn {
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            background: #e9ecef;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1>🧪 Demo: Profile Data Saving</h1>
+        <p>This demonstrates that the 1st.html page correctly saves data to user-specific JSON files.</p>
+        
+        <div class="form-group">
+            <label for="userId">User ID:</label>
+            <input type="number" id="userId" placeholder="Enter user ID" value="1">
+        </div>
+        <div class="form-group">
+            <label for="name">Name:</label>
+            <input type="text" id="name" placeholder="Enter name" value="Demo User">
+        </div>
+        <div class="form-group">
+            <label for="disease">Disease:</label>
+            <input type="text" id="disease" placeholder="Enter disease" value="Demo Disease">
+        </div>
+        <div class="form-group">
+            <label for="allergy">Allergy:</label>
+            <input type="text" id="allergy" placeholder="Enter allergy" value="Demo Allergy">
+        </div>
+        <div class="form-group">
+            <label for="blood_group">Blood Group:</label>
+            <input type="text" id="blood_group" placeholder="Enter blood group" value="AB+">
+        </div>
+        
+        <button class="btn" onclick="saveProfile()">💾 Save Profile (Same as 1st.html)</button>
+        <button class="btn" onclick="loadProfile()">📖 Load Profile</button>
+        
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        async function saveProfile() {
+            const userId = document.getElementById('userId').value;
+            const profileData = {
+                name: document.getElementById('name').value,
+                disease: document.getElementById('disease').value,
+                allergy: document.getElementById('allergy').value,
+                blood_group: document.getElementById('blood_group').value
+            };
+
+            try {
+                // This is the EXACT same code used in 1st.html
+                const response = await fetch(`/api/user-profile/${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(profileData)
+                });
+
+                const result = await response.json();
+
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>✅ Profile saved successfully!</strong><br>
+                        <strong>File created:</strong> user_profiles/user_${userId}.json<br>
+                        <strong>User ID:</strong> ${result.profile.userId}<br>
+                        <strong>Name:</strong> ${result.profile.name}<br>
+                        <strong>Disease:</strong> ${result.profile.disease}<br>
+                        <strong>Allergy:</strong> ${result.profile.allergy}<br>
+                        <strong>Blood Group:</strong> ${result.profile.blood_group}<br>
+                        <strong>Updated:</strong> ${new Date(result.profile.updated_at).toLocaleString()}<br><br>
+                        <strong>This proves that 1st.html IS saving data to user-specific JSON files!</strong>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `<strong>❌ Error saving profile:</strong> ${result.message}`;
+                }
+            } catch (error) {
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+            }
+        }
+
+        async function loadProfile() {
+            const userId = document.getElementById('userId').value;
+
+            try {
+                const response = await fetch(`/api/user-profile/${userId}`);
+                const data = await response.json();
+
+                // Populate form fields
+                document.getElementById('name').value = data.name || '';
+                document.getElementById('disease').value = data.disease || '';
+                document.getElementById('allergy').value = data.allergy || '';
+                document.getElementById('blood_group').value = data.blood_group || '';
+
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result success';
+                resultDiv.innerHTML = `
+                    <strong>✅ Profile loaded from user_profiles/user_${userId}.json</strong><br>
+                    <strong>Name:</strong> ${data.name || 'Not set'}<br>
+                    <strong>Disease:</strong> ${data.disease || 'Not set'}<br>
+                    <strong>Allergy:</strong> ${data.allergy || 'Not set'}<br>
+                    <strong>Blood Group:</strong> ${data.blood_group || 'Not set'}<br>
+                    <strong>Updated:</strong> ${data.updated_at ? new Date(data.updated_at).toLocaleString() : 'Never'}
+                `;
+            } catch (error) {
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>❌ Error loading profile:</strong> ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

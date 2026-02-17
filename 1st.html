@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Medical Profile</title>
+    <link rel="stylesheet" href="2.css">
+
+    <script>
+        let currentUserId = null;
+
+        async function updateProfile() {
+            if (!currentUserId) {
+                alert("❌ Error: User ID not found. Please login again.");
+                return;
+            }
+
+            const profileData = {
+                name: document.getElementById('name').value,
+                disease: document.getElementById('disease').value,
+                allergy: document.getElementById('allergy').value,
+                blood_group: document.getElementById('blood').value
+            };
+
+            try {
+                const response = await fetch(`/api/user-profile/${currentUserId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(profileData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert("✅ Your profile is successfully updated!");
+                    console.log('Profile saved:', result.profile);
+                } else {
+                    alert("❌ Error updating profile: " + result.message);
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                alert("❌ Error updating profile. Please try again.");
+            }
+        }
+
+        function goBack() {
+            window.location.href = "category.html"; // go to category page
+        }
+    </script>
+</head>
+<body>
+
+<div class="profile-box">
+    <h1>My Medical Profile</h1>
+    
+    <input type="text" placeholder="Name" id="name">
+    <input type="text" placeholder="Disease" id="disease">
+    <input type="text" placeholder="Allergy" id="allergy">
+    <input type="text" placeholder="Blood Group" id="blood">
+    <br>
+    
+    <!-- Buttons -->
+    <button onclick="updateProfile()">Update</button>
+    <button onclick="goBack()">Back</button>
+    
+</div>
+<script>
+  async function loadProfile() {
+    try {
+      // Get user ID from localStorage (stored during login)
+      const lastLogin = localStorage.getItem('lastLogin');
+      if (lastLogin) {
+        const userData = JSON.parse(lastLogin);
+        currentUserId = userData.id;
+        console.log('👤 Loading profile for user ID:', currentUserId);
+        
+        // Load user-specific profile data
+        const response = await fetch(`/api/user-profile/${currentUserId}`);
+        const result = await response.json();
+
+        if (result.success && result.profile) {
+          const data = result.profile;
+          document.getElementById('name').value = data.name || '';
+          document.getElementById('disease').value = data.disease || '';
+          document.getElementById('allergy').value = data.allergy || '';
+          document.getElementById('blood').value = data.blood_group || '';
+          console.log('✅ Profile loaded for user:', data);
+        } else {
+          console.warn('⚠️ Profile data not found, using empty form');
+        }
+      } else {
+        // Fallback: try to get user ID from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = urlParams.get('userId');
+        if (userId) {
+          currentUserId = userId;
+          console.log('👤 Loading profile for user ID from URL:', currentUserId);
+          
+          const response = await fetch(`/api/user-profile/${currentUserId}`);
+          const result = await response.json();
+
+          if (result.success && result.profile) {
+            const data = result.profile;
+            document.getElementById('name').value = data.name || '';
+            document.getElementById('disease').value = data.disease || '';
+            document.getElementById('allergy').value = data.allergy || '';
+            document.getElementById('blood').value = data.blood_group || '';
+            console.log('✅ Profile loaded for user:', data);
+          }
+        } else {
+          alert('❌ User ID not found. Please login first.');
+          window.location.href = 'login.html';
+        }
+      }
+    } catch (error) {
+      console.error('Error loading profile:', error);
+      alert('❌ Failed to load profile data. Please try again.');
+    }
+  }
+
+  window.onload = loadProfile; // run when the page loads
+</script>
+
+
+</body>
+</html>

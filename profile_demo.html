@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile System Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .demo-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .file-structure {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+        .btn {
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .profile-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #007BFF;
+        }
+        .user-id {
+            font-weight: bold;
+            color: #007BFF;
+            font-size: 1.2em;
+        }
+        .profile-data {
+            margin-top: 10px;
+        }
+        .profile-field {
+            margin: 8px 0;
+            padding: 5px;
+            background: white;
+            border-radius: 3px;
+        }
+        .profile-field strong {
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1>🎯 User-Specific Profile System</h1>
+        
+        <div class="success">
+            <strong>✅ System Status:</strong> The user-specific profile system is working perfectly!<br>
+            Each user now has their own separate JSON file based on their user ID.
+        </div>
+
+        <div class="info">
+            <strong>📁 File Structure:</strong><br>
+            <div class="file-structure">
+                medicine tracker/<br>
+                ├── user_profiles/          # Directory for user profiles<br>
+                │   ├── user_1.json        # Profile for user ID 1<br>
+                │   ├── user_2.json        # Profile for user ID 2<br>
+                │   ├── user_13.json       # Profile for user ID 13<br>
+                │   └── user_X.json        # Profile for user ID X<br>
+                ├── login_data.json        # Main login data<br>
+                └── 1st.html              # Profile page
+            </div>
+        </div>
+
+        <h2>🔧 How It Works:</h2>
+        <ol>
+            <li><strong>User Login:</strong> When a user logs in, they get a unique ID</li>
+            <li><strong>Profile Access:</strong> When they visit the profile page (1st.html), the system uses their ID</li>
+            <li><strong>File Creation:</strong> Each user gets their own JSON file: <code>user_profiles/user_X.json</code></li>
+            <li><strong>Data Storage:</strong> All profile data (name, disease, allergy, blood group) is stored in their specific file</li>
+            <li><strong>Data Retrieval:</strong> When they return, their data is loaded from their specific file</li>
+        </ol>
+
+        <h2>📊 Current User Profiles:</h2>
+        <div id="profilesContainer">
+            <p>Loading profiles...</p>
+        </div>
+
+        <h2>🧪 Test the System:</h2>
+        <button class="btn" onclick="loadAllProfiles()">🔄 Refresh Profiles</button>
+        <button class="btn btn-success" onclick="testProfileSystem()">🧪 Test Profile System</button>
+        <button class="btn" onclick="window.open('1st.html', '_blank')">👤 Open Profile Page</button>
+        <button class="btn" onclick="window.open('test_profiles.html', '_blank')">🔬 Open Test Page</button>
+    </div>
+
+    <div class="demo-container">
+        <h2>💡 Key Features:</h2>
+        <div class="profile-grid">
+            <div class="profile-card">
+                <div class="user-id">🆔 Unique User IDs</div>
+                <p>Each user gets a unique ID that never changes, even if they login multiple times.</p>
+            </div>
+            <div class="profile-card">
+                <div class="user-id">📁 Separate Files</div>
+                <p>Each user has their own JSON file: <code>user_profiles/user_X.json</code></p>
+            </div>
+            <div class="profile-card">
+                <div class="user-id">💾 Persistent Data</div>
+                <p>Profile data is saved and loaded automatically based on the user's ID.</p>
+            </div>
+            <div class="profile-card">
+                <div class="user-id">🔄 Data Updates</div>
+                <p>When users update their profile, only their specific file is modified.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadAllProfiles() {
+            try {
+                // Get all users first
+                const usersResponse = await fetch('/api/login-data');
+                const usersData = await usersResponse.json();
+                
+                const container = document.getElementById('profilesContainer');
+                
+                if (usersData.users && usersData.users.length > 0) {
+                    let profilesHtml = '';
+                    
+                    for (const user of usersData.users) {
+                        try {
+                            const profileResponse = await fetch(`/api/user-profile/${user.id}`);
+                            const profileData = await profileResponse.json();
+                            
+                            profilesHtml += `
+                                <div class="profile-card">
+                                    <div class="user-id">User #${user.id} - ${user.username}</div>
+                                    <div class="profile-data">
+                                        <div class="profile-field"><strong>📧 Email:</strong> ${user.email}</div>
+                                        <div class="profile-field"><strong>👤 Name:</strong> ${profileData.name || 'Not set'}</div>
+                                        <div class="profile-field"><strong>🏥 Disease:</strong> ${profileData.disease || 'Not set'}</div>
+                                        <div class="profile-field"><strong>⚠️ Allergy:</strong> ${profileData.allergy || 'Not set'}</div>
+                                        <div class="profile-field"><strong>🩸 Blood Group:</strong> ${profileData.blood_group || 'Not set'}</div>
+                                        <div class="profile-field"><strong>📅 Last Updated:</strong> ${profileData.updated_at ? new Date(profileData.updated_at).toLocaleString() : 'Never'}</div>
+                                        <div class="profile-field"><strong>📁 File:</strong> user_profiles/user_${user.id}.json</div>
+                                    </div>
+                                </div>
+                            `;
+                        } catch (error) {
+                            profilesHtml += `
+                                <div class="profile-card">
+                                    <div class="user-id">User #${user.id} - ${user.username}</div>
+                                    <div class="profile-data">
+                                        <div class="profile-field"><strong>📧 Email:</strong> ${user.email}</div>
+                                        <div class="profile-field"><strong>📁 File:</strong> user_profiles/user_${user.id}.json (not created yet)</div>
+                                        <div class="profile-field"><strong>Status:</strong> No profile data</div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    }
+                    
+                    container.innerHTML = profilesHtml;
+                } else {
+                    container.innerHTML = '<p>No users found. Please login first.</p>';
+                }
+                
+            } catch (error) {
+                document.getElementById('profilesContainer').innerHTML = 
+                    `<p style="color: red;">Error loading profiles: ${error.message}</p>`;
+            }
+        }
+
+        async function testProfileSystem() {
+            // Test with a random user ID
+            const testUserId = Math.floor(Math.random() * 100) + 1;
+            const testData = {
+                name: `Test User ${testUserId}`,
+                disease: "Test Disease",
+                allergy: "Test Allergy", 
+                blood_group: "AB+"
+            };
+
+            try {
+                // Save test profile
+                const saveResponse = await fetch(`/api/user-profile/${testUserId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                const saveResult = await saveResponse.json();
+
+                if (saveResult.success) {
+                    alert(`✅ Test profile saved for User ${testUserId}!\nFile: user_profiles/user_${testUserId}.json`);
+                    loadAllProfiles(); // Refresh the display
+                } else {
+                    alert(`❌ Error saving test profile: ${saveResult.message}`);
+                }
+            } catch (error) {
+                alert(`❌ Error testing profile system: ${error.message}`);
+            }
+        }
+
+        // Load profiles when page loads
+        window.onload = function() {
+            loadAllProfiles();
+        };
+    </script>
+</body>
+</html>

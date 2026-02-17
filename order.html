@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Place the Order</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background-color: #e0f0ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .order-container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      width: 95%;
+      max-width: 420px;
+    }
+
+    h1 {
+      color: #0066cc;
+      font-size: 22px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      margin: 6px 0 3px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .payment-methods {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .payment-methods label {
+      display: flex;
+      align-items: center;
+      background: #f5f5f5;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-weight: normal;
+      font-size: 13px;
+    }
+
+    .payment-methods input {
+      margin-right: 5px;
+    }
+
+    button {
+      background-color: #0066cc;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      width: 100%;
+    }
+
+    button:hover {
+      background-color: #004a99;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="order-container">
+    <h1>Place Your Order</h1>
+    
+    <!-- ⚠️ NO action, NO method -->
+    <form id="orderForm">
+      <label for="phone">Phone Number</label>
+      <input type="tel" id="phone" name="phone" required>
+
+      <label for="district">Select District</label>
+      <select id="district" name="district" required>
+        <option value="">-- Select District --</option>
+        <option>Chennai</option>
+        <option>Coimbatore</option>
+        <option>Madurai</option>
+        <option>Trichy</option>
+        <option>Salem</option>
+        <option>Other</option>
+      </select>
+
+      <label for="place">Place</label>
+      <input type="text" id="place" name="place" required>
+
+      <label for="house">House No. & Street Name</label>
+      <input type="text" id="house" name="house" required>
+
+      <label for="pincode">Pincode</label>
+      <input type="number" id="pincode" name="pincode" required>
+
+      <label for="order-date">Date of Order Placed</label>
+      <input type="date" id="order-date" name="order-date" required>
+
+      <label>Payment Method</label>
+      <div class="payment-methods">
+        <label><input type="radio" name="payment" value="Cash on Delivery" required> Cash</label>
+        <label><input type="radio" name="payment" value="Credit Card"> Credit</label>
+        <label><input type="radio" name="payment" value="Debit Card"> Debit</label>
+        <label><input type="radio" name="payment" value="Google Pay"> GPay</label>
+        <label><input type="radio" name="payment" value="PhonePe"> PhonePe</label>
+        <label><input type="radio" name="payment" value="Other UPI"> Other UPI</label>
+      </div>
+
+      <button type="submit">Place Order</button>
+    </form>
+  </div>
+
+  <script>
+    // Get current user ID from localStorage or URL
+    function getCurrentUserId() {
+      // Try to get from localStorage first
+      const lastLogin = localStorage.getItem('lastLogin');
+      if (lastLogin) {
+        try {
+          const userData = JSON.parse(lastLogin);
+          return userData.id;
+        } catch (e) {
+          console.log('Error parsing user data from localStorage');
+        }
+      }
+      
+      // Try to get from URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const userIdFromUrl = urlParams.get('userId');
+      if (userIdFromUrl) {
+        return userIdFromUrl;
+      }
+      
+      // Default to 1 if no user ID found
+      return 1;
+    }
+
+    // Load order data on page load
+    window.addEventListener('load', async function() {
+      try {
+        const currentUserId = getCurrentUserId();
+        console.log('Current user ID for orders:', currentUserId);
+        
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('order-date').value = today;
+        
+      } catch (error) {
+        console.error('Error loading order data:', error);
+        // Continue with default behavior if API fails
+      }
+    });
+
+    document.getElementById("orderForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+      
+      try {
+        // Validate payment method is selected
+        const selectedPayment = document.querySelector('input[name="payment"]:checked');
+        if (!selectedPayment) {
+          alert("❌ Please select a payment method");
+          return;
+        }
+        
+        // Get current user ID
+        const currentUserId = getCurrentUserId();
+        console.log('Creating order for user ID:', currentUserId);
+        
+        // Get form data
+        const formData = {
+          patientName: document.getElementById('phone').value, // Using phone as patient identifier
+          medicines: [],
+          orderDate: document.getElementById('order-date').value,
+          deliveryDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 2 days from now
+          deliveryAddress: `${document.getElementById('house').value}, ${document.getElementById('place').value}, ${document.getElementById('district').value} - ${document.getElementById('pincode').value}`,
+          phoneNumber: document.getElementById('phone').value,
+          notes: `Payment Method: ${selectedPayment.value}`,
+          userId: currentUserId
+        };
+        
+        // Create order via API
+        const response = await fetch('/api/medicine-orders', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert("✅ Order Placed Successfully!\n\nOrder Number: " + result.order.orderNumber + 
+                "\nPatient: " + result.order.patientName +
+                "\nDelivery Date: " + result.order.deliveryDate +
+                "\nStatus: " + result.order.status +
+                "\nUser ID: " + result.userId);
+          
+          // Redirect to success page
+          window.location.href = "order-success.html?orderNumber=" + result.order.orderNumber;
+        } else {
+          alert("❌ Error placing order: " + result.message);
+        }
+
+      } catch (error) {
+        console.error('Error placing order:', error);
+        alert("❌ Error placing order. Please try again.\n\nError: " + error.message);
+      }
+    });
+  </script>
+
+</body>
+</html>
